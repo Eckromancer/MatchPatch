@@ -296,7 +296,7 @@ a { color:var(--gold); text-underline-offset:3px; }
     <p id="result-coverage"></p>
   </div>
   <div class="matches-title" id="candidates-title">APPROXIMATE PAINT CANDIDATES</div>
-  <p class="result-note">Closest colors in this limited catalog, not verified paint matches. Compare a physical sample before choosing paint or a patch.</p>
+  <p class="result-note" id="candidate-guidance">Closest colors in this limited catalog, not verified paint matches. Compare a physical sample before choosing paint or a patch.</p>
   <div class="matches" id="matches"></div>
   <div class="perlin-wrap">
     <canvas id="perlin-canvas" width="380" height="160"></canvas>
@@ -783,6 +783,9 @@ function renderResult(){
   document.getElementById('order-btn').disabled=!quality.reliable||!selected;
   document.getElementById('result-filter').hidden=isKnown;
   document.getElementById('candidates-title').textContent=isKnown?'YOUR PAINT REFERENCE':'APPROXIMATE PAINT CANDIDATES';
+  document.getElementById('candidate-guidance').textContent=isKnown
+    ?'This is the paint reference you supplied. Confirm the code and finish against your paint records and a physical sample.'
+    :'Closest colors in this limited catalog, not verified paint matches. Compare a physical sample before choosing paint or a patch.';
   const mc=document.getElementById('matches');mc.innerHTML='';
   if(!d.matches.length)mc.appendChild(textElement('p','No candidates in this catalog/filter. This does not mean the brand has no suitable paint.','result-note'));
   d.matches.forEach((m,i)=>{
@@ -791,7 +794,7 @@ function renderResult(){
     const info=textElement('div','');
     info.appendChild(textElement('div',m.brand,'match-brand'));info.appendChild(textElement('div',m.name,'match-name'));info.appendChild(textElement('div',m.num,'match-num'));
     if(!isKnown)info.appendChild(textElement('div','Modeled ΔE00 '+m.dist.toFixed(2)+' · not measured accuracy','match-meta'));
-    info.appendChild(textElement('div',m.digitalVerified?'Published digital values · '+m.collection+' · '+m.dataVersion:'Unverified digital reference values','match-meta'));
+    info.appendChild(textElement('div',m.digitalVerified?'Published digital values · '+m.collection+' · '+m.dataVersion:hasColor(m)?'Unverified digital reference values':'No digital values available','match-meta'));
     if(m.source||m.identitySource){
       const link=textElement('a',m.source?'Manufacturer data source':'Manufacturer name/code source','match-meta');
       link.href=m.source||m.identitySource;link.target='_blank';link.rel='noopener noreferrer';info.appendChild(link);
