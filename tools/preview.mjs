@@ -12,6 +12,9 @@ http.createServer((req,res)=>{
   let content,type='text/html; charset=utf-8';
   try{
     if(url.pathname==='/')content=readFileSync(path.join(root,'index.html'),'utf8');
+    else if(url.pathname==='/color-math.js'){
+      content=readFileSync(path.join(root,'color-math.js'),'utf8');type='text/javascript; charset=utf-8';
+    }
     else if(url.pathname==='/__test__/fixture.js'){
       content=readFileSync(path.join(root,'tests/browser-fixture.js'),'utf8');type='text/javascript; charset=utf-8';
     }else if(/^\/__test__\/(unsupported|rejected|verified|unstable|poor|denied|busy|missing)$/.test(url.pathname)){
