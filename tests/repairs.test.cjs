@@ -6,10 +6,11 @@ const html=fs.readFileSync(require('node:path').join(__dirname,'../index.html'),
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
 function app(){
   const elements=new Map(),timers=new Map();let nextTimer=1;
-  const make=()=>({style:{},children:[],attributes:{},classList:{add(){},remove(){}},textContent:'',disabled:false,srcObject:null,readyState:3,videoWidth:640,videoHeight:480,clientWidth:430,clientHeight:800,
+  const make=()=>({style:{},children:[],attributes:{},parentElement:{},classList:{add(){},remove(){}},textContent:'',value:'',disabled:false,srcObject:null,readyState:3,videoWidth:640,videoHeight:480,clientWidth:430,clientHeight:800,
     appendChild(x){this.children.push(x);},setAttribute(k,v){this.attributes[k]=v;},focus(){this.focused=true;},querySelector(){return make();},getBoundingClientRect(){return {width:430,height:800};},async play(){},showModal(){this.open=true;},close(){this.open=false;}});
   const get=id=>{if(!elements.has(id))elements.set(id,make());return elements.get(id);};
-  const ctx={document:{getElementById:get,querySelectorAll:()=>[],createElement:make,addEventListener(){}},navigator:{userAgent:'Chrome'},window:{removeEventListener(){},addEventListener(){}},console,requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout:fn=>{const id=nextTimer++;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id),setInterval:fn=>{const id=nextTimer++;timers.set(id,fn);return id;},clearInterval:id=>timers.delete(id)};
+  const memory=new Map();
+  const ctx={MatchPatchColor:require('../color-math.js'),localStorage:{getItem:k=>memory.get(k)||null,setItem:(k,v)=>memory.set(k,v)},document:{getElementById:get,querySelector:()=>null,querySelectorAll:()=>[],createElement:make,addEventListener(){}},navigator:{userAgent:'Chrome'},window:{removeEventListener(){},addEventListener(){}},console,requestAnimationFrame:()=>1,cancelAnimationFrame(){},setTimeout:fn=>{const id=nextTimer++;timers.set(id,fn);return id;},clearTimeout:id=>timers.delete(id),setInterval:fn=>{const id=nextTimer++;timers.set(id,fn);return id;},clearInterval:id=>timers.delete(id)};
   vm.createContext(ctx);vm.runInContext(script,ctx);
   return {ctx,get,timers,run:code=>vm.runInContext(code,ctx)};
 }
@@ -99,9 +100,52 @@ test('results create three populated candidates, omit percentages and use unknow
   const cards=a.get('matches').children;
   assert.equal(cards.length,3);assert.ok(cards.every(c=>c.children.length===3));
   assert.equal(a.get('r-sheen').textContent,'Finish unknown');
-  assert.equal(cards[0].children[2].textContent,'#1');assert.equal(a.get('preview-btn').disabled,false);
+  assert.equal(cards[0].children[2].textContent,'Selected');assert.equal(a.get('preview-btn').disabled,false);
   a.run('const red={r:255,g:0,b:0};showResult({color:red,hex:toHex(red),hsl:toHsl(red),matches:findMatches(red),samples:10,sampleReadings:Array(10).fill(red)})');
   assert.match(a.get('capture-quality').textContent,/Unreliable match/);assert.equal(a.get('preview-btn').disabled,true);assert.equal(a.get('order-btn').disabled,true);
+});
+test('known code normalizes separators, skips camera and carries a supplied finish',()=>{
+  const a=app();a.ctx.drawPerlin=()=>1;
+  a.get('known-brand').value='Sherwin-Williams';a.get('known-code').value='sw7036';a.get('known-finish').value='Eggshell';
+  a.ctx.submitKnownPaint({preventDefault(){}});
+  assert.equal(a.run('lastResult.kind'),'known');assert.equal(a.run('arMatches[0].num'),'SW 7036');
+  assert.equal(a.get('r-sheen').textContent,'Eggshell (user supplied)');assert.equal(a.timers.size,0);
+  assert.match(a.get('capture-quality').textContent,/no camera matching/);
+});
+test('unknown paint codes retain identity without inventing a swatch or nearest color',()=>{
+  const a=app();a.ctx.drawPerlin=()=>1;
+  a.get('known-brand').value='Benjamin Moore';a.get('known-code').value='CUSTOM-999';a.get('known-finish').value='unknown';
+  a.ctx.submitKnownPaint({preventDefault(){}});
+  assert.equal(a.run('lastResult.color'),null);assert.equal(a.get('preview-btn').disabled,true);
+  assert.equal(a.run('arMatches[0].num'),'CUSTOM-999');assert.equal(a.run('arMatches.length'),1);
+  assert.equal(a.get('r-hex').textContent,'—');
+});
+test('brand and evidence filters distinguish empty catalog coverage from a poor physical match',()=>{
+  const a=app();a.ctx.setBrand('Benjamin Moore');
+  assert.equal(a.run('findMatches({r:245,g:243,b:236}).length'),0);
+  assert.match(a.ctx.coverageText(),/No manufacturer-sourced/);
+  a.ctx.setVerifiedOnly(false);const found=a.run('findMatches({r:245,g:243,b:236})');
+  assert.ok(found.length>0);assert.ok(found.every(p=>p.brand==='Benjamin Moore'&&!p.digitalVerified));
+  a.ctx.setBrand('Sherwin-Williams');a.ctx.setVerifiedOnly(true);
+  assert.equal(a.run('catalogPool().length'),12);assert.ok(a.run('catalogPool().every(p=>p.source&&p.dataVersion&&p.reviewedAt)'));
+});
+test('physical sample checks save per reference, material, finish, light and observed result; blocked storage is explicit',()=>{
+  const a=app();a.ctx.drawPerlin=()=>1;
+  a.get('known-brand').value='Sherwin-Williams';a.get('known-code').value='CUSTOM-999';a.get('known-finish').value='unknown';
+  a.ctx.submitKnownPaint({preventDefault(){}});
+  a.get('sample-finish').value='Matte';a.get('sample-material').value='Actual patch material';a.get('sample-lighting').value='Warm indoor light';a.get('sample-outcome').value='Finish mismatch';
+  a.ctx.saveSampleCheck({preventDefault(){}});
+  const stored=JSON.parse(a.ctx.localStorage.getItem('matchpatch.sampleChecks.v1'));
+  assert.equal(stored[0].material,'Actual patch material');assert.equal(stored[0].finish,'Matte');assert.equal(stored[0].lighting,'Warm indoor light');assert.equal(stored[0].outcome,'Finish mismatch');
+  a.ctx.localStorage.setItem=()=>{throw Error('quota');};a.ctx.saveSampleCheck({preventDefault(){}});
+  assert.match(a.get('sample-save-status').textContent,/only for this session/);
+});
+test('camera sample and paint reference remain separate preview sources',()=>{
+  const a=app();a.ctx.drawPerlin=()=>1;
+  a.run('const target={r:245,g:243,b:236};showResult({color:target,hex:toHex(target),hsl:toHsl(target),matches:findMatches(target),samples:10,sampleReadings:Array(10).fill(target)})');
+  a.ctx.changePreviewSource('capture');assert.equal(a.run('previewSource'),'capture');assert.match(a.get('ar-selected-name').textContent,/captured camera color/);
+  a.ctx.changePreviewSource('candidate');assert.match(a.get('ar-selected-name').textContent,/screen reference/);
+  assert.equal(a.run('lastResult.color.r'),245);
 });
 test('keyboard placement moves and bounds patch; both demo actions use the same honest dialog',()=>{
   const a=app();a.run('patchX=100;patchY=100');a.get('ar-canvas').width=430;a.get('ar-canvas').height=800;

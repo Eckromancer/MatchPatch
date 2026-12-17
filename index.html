@@ -145,6 +145,27 @@ button:disabled { opacity:0.55; cursor:not-allowed; }
 .perlin-wrap { border-radius:12px; overflow:hidden; border:1px solid var(--border); flex-shrink:0; }
 #perlin-canvas { width:100%; display:block; }
 .perlin-lbl { padding:7px; background:var(--bg2); font-size:11px; color:#AAA08E; letter-spacing:2px; text-align:center; text-transform:uppercase; }
+
+.field { display:flex; flex-direction:column; gap:6px; margin:12px 0; color:var(--text); font-size:13px; }
+input,select { width:100%; min-height:44px; background:var(--bg2); color:var(--text); border:1px solid #555; border-radius:8px; padding:10px; font:14px Georgia,serif; }
+input:focus-visible,select:focus-visible { outline:3px solid var(--gold); outline-offset:2px; }
+input[type="checkbox"] { width:22px; min-height:22px; accent-color:var(--gold); }
+.check-field { display:flex; gap:10px; align-items:center; margin:10px 0; font-size:12px; line-height:1.5; }
+.panel { padding:12px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; flex-shrink:0; }
+.panel h2,.panel h3 { font-size:15px; font-weight:400; color:var(--gold); margin-bottom:8px; }
+.panel p { font-size:12px; line-height:1.6; color:var(--muted); }
+#screen-known { padding:20px; overflow-y:auto; }
+#screen-known h1 { font-size:22px; font-weight:400; margin-bottom:8px; }
+#known-error { color:#F2C489; font-size:13px; margin:10px 0; }
+.match-meta { color:var(--muted); font-size:11px; line-height:1.5; margin-top:5px; }
+a { color:var(--gold); text-underline-offset:3px; }
+.match-pct { background:transparent; border:1px solid var(--gold); border-radius:6px; min-width:54px; min-height:44px; font-family:Georgia,serif; padding:5px; cursor:pointer; }
+.reference-row { display:flex; gap:10px; align-items:center; margin:8px 0; }
+.reference-chip { width:24px; height:24px; border:1px solid #777; border-radius:4px; flex-shrink:0; }
+#result-references { flex-shrink:0; }
+#sample-history { font-size:12px; color:var(--muted); line-height:1.6; padding-left:18px; }
+.result-note strong { color:var(--text); }
+#ar-source { pointer-events:auto; font-size:12px; margin-top:8px; padding:6px; }
 </style>
 </head>
 <body>
@@ -168,9 +189,25 @@ button:disabled { opacity:0.55; cursor:not-allowed; }
     <div class="tip-item"><div class="tip-num">3</div><div>Wait 3 seconds for the countdown — hold very still</div></div>
     <div class="tip-item"><div class="tip-num">4</div><div>App averages 10 samples; lighting and your camera affect the result</div></div>
   </div>
+  <label class="field">Paint brand<select id="intro-brand" onchange="setBrand(this.value)"><option value="all">All brands</option><option>Benjamin Moore</option><option>Sherwin-Williams</option></select></label>
+  <label class="check-field"><input type="checkbox" id="intro-verified" checked onchange="setVerifiedOnly(this.checked)">Use manufacturer-sourced screen colors only</label>
+  <p class="result-note" id="intro-coverage"></p>
   <button class="btn-gold" onclick="startCamera()">SCAN MY WALL</button>
+  <button class="btn-outline" onclick="openKnownPaint()">I KNOW MY PAINT COLOR</button>
 </div>
 
+<section id="screen-known" class="screen" aria-label="Known paint color">
+  <h1>Use your paint code</h1>
+  <p class="result-note">Enter the full brand and code from your paint can or records. No camera is needed. A code identifies your reference, not a verified physical match.</p>
+  <form id="known-form" onsubmit="submitKnownPaint(event)">
+    <label class="field">Paint brand<select id="known-brand" required><option value="">Choose a brand</option><option>Benjamin Moore</option><option>Sherwin-Williams</option></select></label>
+    <label class="field">Full paint code<input id="known-code" maxlength="32" required placeholder="e.g. OC-17 or SW 7036" autocomplete="off" aria-describedby="known-error"></label>
+    <label class="field">Finish, if known<select id="known-finish"><option value="unknown">Finish unknown</option>Flat</option><option>Matte</option><option>Eggshell</option><option>Satin</option><option>Semi-gloss</option><option>Gloss</option></select></label>
+    <p id="known-error" role="alert"></p>
+    <button class="btn-gold" type="submit">USE THIS PAINT CODE</button>
+  </form>
+  <button class="btn-outline" style="margin-top:12px" onclick="resetApp()">BACK</button>
+</section>
 <!-- CAMERA -->
 <div id="screen-camera" class="screen">
   <video id="video" playsinline autoplay muted></video>
@@ -252,16 +289,35 @@ button:disabled { opacity:0.55; cursor:not-allowed; }
     <div class="stat"><div class="stat-v" id="s-light"></div><div class="stat-l">Lightness</div></div>
   </div>
   <div id="capture-quality" role="status" aria-live="polite" aria-atomic="true"></div>
-  <div class="matches-title">APPROXIMATE PAINT CANDIDATES</div>
+  <div id="result-references" class="panel" aria-live="polite"></div>
+  <div id="result-filter" class="panel">
+    <label class="field">Paint brand<select id="result-brand" onchange="setBrand(this.value,true)"><option value="all">All brands</option><option>Benjamin Moore</option><option>Sherwin-Williams</option></select></label>
+    <label class="check-field"><input id="result-verified" type="checkbox" checked onchange="setVerifiedOnly(this.checked,true)">Use manufacturer-sourced screen colors only</label>
+    <p id="result-coverage"></p>
+  </div>
+  <div class="matches-title" id="candidates-title">APPROXIMATE PAINT CANDIDATES</div>
   <p class="result-note">Closest colors in this limited catalog, not verified paint matches. Compare a physical sample before choosing paint or a patch.</p>
   <div class="matches" id="matches"></div>
   <div class="perlin-wrap">
     <canvas id="perlin-canvas" width="380" height="160"></canvas>
-    <div class="perlin-lbl">Demo Patch Edge Preview</div>
+    <div class="perlin-lbl">Illustrative Edge — Not A Material Proof</div>
   </div>
   <button class="btn-gold" id="preview-btn" style="flex-shrink:0" onclick="startAR()">👁 PREVIEW PATCH ON MY WALL</button>
   <button class="btn-gold" id="order-btn" onclick="confirmOrder()" style="flex-shrink:0;margin-top:-4px;background:#1A1A1A;color:var(--gold);border:1px solid var(--gold)">VIEW DEMO ORDER</button>
-  <button class="btn-outline" onclick="resetApp()" style="flex-shrink:0;margin-bottom:8px">SCAN AGAIN</button>
+  <section class="panel" id="sample-panel" aria-labelledby="sample-title">
+    <h2 id="sample-title">Check a physical sample</h2>
+    <p>Compare the selected paint or an actual patch sample against your wall. Screen previews cannot confirm a physical match.</p>
+    <form onsubmit="saveSampleCheck(event)">
+      <label class="field">Actual sample finish<select id="sample-finish"><option value="unknown">Finish unknown</option>Flat</option><option>Matte</option><option>Eggshell</option><option>Satin</option><option>Semi-gloss</option><option>Gloss</option></select></label>
+      <label class="field">Sample material<select id="sample-material" required><option value="">Choose material</option><option>Painted sample</option><option>Actual patch material</option><option>Other physical sample</option></select></label>
+      <label class="field">Lighting<select id="sample-lighting" required><option value="">Choose lighting</option><option>Indirect daylight</option><option>Warm indoor light</option><option>Cool indoor light</option><option>Mixed light</option></select></label>
+      <label class="field">What did you observe?<select id="sample-outcome" required><option value="">Choose an observation</option><option>Matches under this lighting</option><option>Too light</option><option>Too dark</option><option>Wrong hue</option><option>Finish mismatch</option><option>Unsure</option></select></label>
+      <button class="btn-outline" type="submit">SAVE SAMPLE CHECK</button>
+    </form>
+    <p>Saved on this browser only; no account or upload. Results are your observations, not a MatchPatch certification.</p>
+    <p id="sample-save-status" role="status" aria-live="polite"></p><ul id="sample-history"></ul>
+  </section>
+  <button class="btn-outline" onclick="resetApp()" style="flex-shrink:0;margin-bottom:8px">START AGAIN</button>
 </div>
 
 <!-- AR PREVIEW SCREEN -->
@@ -272,6 +328,7 @@ button:disabled { opacity:0.55; cursor:not-allowed; }
     <div style="margin:10px 12px 0;padding:10px 14px;background:rgba(8,8,8,0.88);border:1px solid rgba(200,169,110,0.25);border-radius:10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-align:center;">
       <div style="font-size:10px;color:var(--muted);margin-bottom:8px;letter-spacing:1px;">DRAG PATCH OR USE ARROW CONTROLS — SELECT A COLOR</div>
       <div style="display:flex;gap:6px;justify-content:center;pointer-events:auto;" id="ar-match-btns"></div>
+      <label class="field" style="pointer-events:auto;margin:6px 0 0;font-size:11px">Preview color source<select id="ar-source" onchange="changePreviewSource(this.value)"><option value="candidate">Selected paint reference</option><option value="capture">Captured camera color</option></select></label>
     </div>
   </div>
   <div style="position:absolute;bottom:0;left:0;right:0;padding:12px 14px 28px;background:linear-gradient(transparent,rgba(8,8,8,0.96) 40%);z-index:15;display:flex;flex-direction:column;gap:8px;">
@@ -291,6 +348,7 @@ button:disabled { opacity:0.55; cursor:not-allowed; }
 </dialog>
 <canvas id="hc" style="display:none"></canvas>
 
+<script src="color-math.js"></script>
 <script>
 // ─── Paint DB ─────────────────────────────────────────────────────────────────
 const DB=[
@@ -312,17 +370,17 @@ const DB=[
   {brand:'Benjamin Moore',name:'Indian White',num:'OC-93',r:232,g:222,b:204},
   {brand:'Benjamin Moore',name:'Ozark Shadows',num:'MSL-89',r:175,g:166,b:150},
   // Sherwin-Williams Neutrals
-  {brand:'Sherwin-Williams',name:'Accessible Beige',num:'SW 7036',r:209,g:199,b:183},
-  {brand:'Sherwin-Williams',name:'Agreeable Gray',num:'SW 7029',r:209,g:201,b:189},
-  {brand:'Sherwin-Williams',name:'Repose Gray',num:'SW 7015',r:189,g:185,b:179},
-  {brand:'Sherwin-Williams',name:'Mindful Gray',num:'SW 7016',r:184,g:178,b:168},
-  {brand:'Sherwin-Williams',name:'Worldly Gray',num:'SW 7043',r:192,g:186,b:176},
-  {brand:'Sherwin-Williams',name:'Passive',num:'SW 7064',r:196,g:194,b:185},
-  {brand:'Sherwin-Williams',name:'Alabaster',num:'SW 7008',r:237,g:233,b:222},
-  {brand:'Sherwin-Williams',name:'Creamy',num:'SW 7012',r:240,g:233,b:213},
+  {brand:'Sherwin-Williams',name:'Accessible Beige',num:'SW 7036',r:209,g:199,b:184},
+  {brand:'Sherwin-Williams',name:'Agreeable Gray',num:'SW 7029',r:209,g:203,b:193},
+  {brand:'Sherwin-Williams',name:'Repose Gray',num:'SW 7015',r:204,g:201,b:192},
+  {brand:'Sherwin-Williams',name:'Mindful Gray',num:'SW 7016',r:188,g:183,b:173},
+  {brand:'Sherwin-Williams',name:'Worldly Gray',num:'SW 7043',r:206,g:198,b:187},
+  {brand:'Sherwin-Williams',name:'Passive',num:'SW 7064',r:203,g:204,b:201},
+  {brand:'Sherwin-Williams',name:'Alabaster',num:'SW 7008',r:237,g:234,b:224},
+  {brand:'Sherwin-Williams',name:'Creamy',num:'SW 7012',r:239,g:232,b:219},
   {brand:'Sherwin-Williams',name:'Wool Skein',num:'SW 6148',r:213,g:204,b:186},
   {brand:'Sherwin-Williams',name:'Kilim Beige',num:'SW 6106',r:207,g:189,b:161},
-  {brand:'Sherwin-Williams',name:'Dovetail',num:'SW 7018',r:143,g:138,b:129},
+  {brand:'Sherwin-Williams',name:'Dovetail',num:'SW 7018',r:144,g:138,b:131},
   // Blues
   {brand:'Benjamin Moore',name:'Van Deusen Blue',num:'HC-156',r:74,g:103,b:141},
   {brand:'Benjamin Moore',name:'Newburyport Blue',num:'HC-155',r:113,g:148,b:175},
@@ -369,7 +427,7 @@ const DB=[
   {brand:'Benjamin Moore',name:'Black',num:'2132-10',r:40,g:40,b:40},
   {brand:'Sherwin-Williams',name:'Naval',num:'SW 6244',r:53,g:67,b:92},
   {brand:'Sherwin-Williams',name:'Tricorn Black',num:'SW 6258',r:45,g:44,b:43},
-  {brand:'Sherwin-Williams',name:'Urbane Bronze',num:'SW 7048',r:100,g:93,b:82},
+  {brand:'Sherwin-Williams',name:'Urbane Bronze',num:'SW 7048',r:84,g:80,b:74},
   // Light Sky Blues specifically
   {brand:'Benjamin Moore',name:'Blue Sky',num:'2065-60',r:178,g:214,b:232},
   {brand:'Benjamin Moore',name:'Gossamer Blue',num:'2123-40',r:130,g:178,b:200},
@@ -379,6 +437,22 @@ const DB=[
   {brand:'Sherwin-Williams',name:'Drizzle',num:'SW 6479',r:160,g:200,b:211},
   {brand:'Sherwin-Williams',name:'Tradewind',num:'SW 6218',r:148,g:188,b:198},
 ];
+
+const SW_SOURCE='https://images.sherwin-williams.com/content_images/sw-pdf-sherwin-williams-colorc.pdf';
+const SW_VERIFIED=new Set('7036 7029 7015 7008 7016 7043 7064 7012 7018 7048 7005 7006'.split(' '));
+DB.push({brand:'Sherwin-Williams',name:'Pure White',num:'SW 7005',r:237,g:236,b:230},
+        {brand:'Sherwin-Williams',name:'Extra White',num:'SW 7006',r:238,g:239,b:234});
+DB.forEach(p=>{
+  p.digitalVerified=p.brand==='Sherwin-Williams'&&SW_VERIFIED.has(p.num.replace('SW ',''));
+  p.collection=p.digitalVerified?'ColorSnap digital swatches':'Legacy reference subset';
+  p.dataVersion=p.digitalVerified?'031319':'legacy-import';p.reviewedAt='2026-12-17';
+  p.source=p.digitalVerified?SW_SOURCE:null;
+  p.identitySource=p.brand==='Benjamin Moore'&&p.num==='OC-17'?'https://www.benjaminmoore.com/en-us/paint-colors/color/oc-17/white-dove'
+    :p.brand==='Benjamin Moore'&&p.num==='OC-65'?'https://www.benjaminmoore.com/en-us/paint-colors/color/oc-65/chantilly-lace':null;
+  p.lab=MatchPatchColor.rgbToLab(p);
+});
+let brandFilter='all',verifiedOnly=true,lastResult=null,knownPaint=null,previewSource='candidate';
+let sampleChecks=[];
 
 // ─── State and lifecycle ─────────────────────────────────────────────────────
 let stream=null,raf=null,cameraReady=false,captureReady=false;
@@ -405,7 +479,7 @@ function show(id){
   const screen=document.getElementById('screen-'+id);
   screen.classList.add('active');screen.setAttribute('tabindex','-1');
   screen.setAttribute('role','region');
-  screen.setAttribute('aria-label',({intro:'Scan your wall',camera:'Wall camera',analyzing:'Analyzing color',result:'Paint candidates',ar:'Patch preview'})[id]);
+  screen.setAttribute('aria-label',({intro:'Scan your wall',camera:'Wall camera',analyzing:'Analyzing color',result:'Paint candidates',ar:'Patch preview',known:'Known paint color'})[id]);
   document.getElementById('reset-btn').style.display=id==='intro'?'none':'block';
   const target=id==='intro'?screen.querySelector('button'):screen;
   target.focus({preventScroll:true});
@@ -538,7 +612,7 @@ function captureNow(){
   },50);
 }
 // Provisional rejection rules, not calibrated camera/paint accuracy thresholds.
-const CAPTURE_CRITERIA={minSamples:8,maxChannelStdDev:12,minLuma:5,maxLuma:250,maxCatalogDistance:80};
+const CAPTURE_CRITERIA={minSamples:8,maxChannelStdDev:12,minLuma:5,maxLuma:250,maxDeltaE00:12};
 function assessCapture(samples,matches){
   const reasons=[];
   if(samples.length<CAPTURE_CRITERIA.minSamples)reasons.push('Too few samples were captured.');
@@ -548,7 +622,7 @@ function assessCapture(samples,matches){
   if(luma<=CAPTURE_CRITERIA.minLuma||luma>=CAPTURE_CRITERIA.maxLuma)reasons.push('The capture may be too dark or overexposed.');
   const spread=Math.max(...['r','g','b'].map(k=>Math.sqrt(samples.reduce((sum,c)=>sum+(c[k]-mean[k])**2,0)/samples.length)));
   if(spread>CAPTURE_CRITERIA.maxChannelStdDev)reasons.push('Readings changed during capture.');
-  if(!matches.length||matches[0].dist>CAPTURE_CRITERIA.maxCatalogDistance)reasons.push('No close candidate exists in this catalog.');
+  if(!matches.length||matches[0].dist>CAPTURE_CRITERIA.maxDeltaE00)reasons.push('No close candidate exists in this catalog.');
   return {reliable:reasons.length===0,reasons};
 }
 function averageColor(samples){
@@ -628,63 +702,163 @@ function colorDist(a,b){
     (2 + (255-rmean)/256) * db*db
   );
 }
+function catalogPool(){return DB.filter(p=>(brandFilter==='all'||p.brand===brandFilter)&&(!verifiedOnly||p.digitalVerified));}
 function findMatches(c){
-  return DB.map(p=>({...p,dist:colorDist(c,{r:p.r,g:p.g,b:p.b})}))
-           .sort((a,b)=>a.dist-b.dist).slice(0,3);
+  const lab=MatchPatchColor.rgbToLab(c);
+  return catalogPool().map(p=>({...p,dist:MatchPatchColor.deltaE00(lab,p.lab)})).sort((a,b)=>a.dist-b.dist).slice(0,3);
 }
-
-// ─── Show result ──────────────────────────────────────────────────────────────
+function coverageText(){
+  const brand=brandFilter==='all'?'all brands':brandFilter;
+  const count=catalogPool().length;
+  return count?count+' '+(verifiedOnly?'manufacturer-sourced screen colors':'screen/reference colors')+' for '+brand+'. Limited catalog; not the complete brand range.'
+    :'No manufacturer-sourced screen colors for '+brand+' in this catalog. Include unverified references or enter your paint code.';
+}
+function updateCoverage(){
+  for(const prefix of ['intro','result']){
+    document.getElementById(prefix+'-brand').value=brandFilter;
+    document.getElementById(prefix+'-verified').checked=verifiedOnly;
+    document.getElementById(prefix+'-coverage').textContent=coverageText();
+  }
+}
+function setBrand(brand,rerank=false){
+  brandFilter=['all','Benjamin Moore','Sherwin-Williams'].includes(brand)?brand:'all';updateCoverage();
+  if(rerank&&lastResult&&lastResult.kind!=='known'){lastResult.matches=findMatches(lastResult.color);arSelectedIdx=0;renderResult();}
+}
+function setVerifiedOnly(value,rerank=false){
+  verifiedOnly=Boolean(value);updateCoverage();
+  if(rerank&&lastResult&&lastResult.kind!=='known'){lastResult.matches=findMatches(lastResult.color);arSelectedIdx=0;renderResult();}
+}
+function normalizeCode(code){return String(code).toUpperCase().replace(/[^A-Z0-9]/g,'');}
+function lookupPaint(brand,code){
+  let normalized=normalizeCode(code);
+  if(brand==='Sherwin-Williams'&&/^\d{4}$/.test(normalized))normalized='SW'+normalized;
+  return DB.find(p=>p.brand===brand&&normalizeCode(p.num)===normalized);
+}
+function openKnownPaint(){
+  show('known');document.getElementById('known-error').textContent='';
+  document.getElementById('known-brand').value=brandFilter==='all'?'':brandFilter;
+  document.getElementById('known-brand').focus();
+}
+function submitKnownPaint(e){
+  e.preventDefault();
+  const brand=document.getElementById('known-brand').value;
+  const code=document.getElementById('known-code').value.trim().toUpperCase();
+  if(!['Benjamin Moore','Sherwin-Williams'].includes(brand)||! /^[A-Z0-9][A-Z0-9 .-]{0,31}$/.test(code)){
+    document.getElementById('known-error').textContent='Choose a brand and enter the full paint code using letters, numbers, spaces or hyphens.';return;
+  }
+  const finish=document.getElementById('known-finish').value;
+  knownPaint={brand,code,finish};
+  const found=lookupPaint(brand,code);
+  const reference=found?{...found}:{brand,num:code,name:'User-supplied paint code',r:null,g:null,b:null,digitalVerified:false,source:null,identitySource:null};
+  const color=found?{r:found.r,g:found.g,b:found.b}:null;
+  showResult({kind:'known',color,hex:color?toHex(color):null,hsl:color?toHsl(color):null,matches:[reference],samples:0,sampleReadings:[]});
+}
+function finishLabel(){return knownPaint&&knownPaint.finish!=='unknown'?knownPaint.finish+' (user supplied)':'Finish unknown';}
+function hasColor(reference){return reference&&['r','g','b'].every(k=>Number.isFinite(reference[k]));}
 function showResult(d){
-  document.getElementById('r-color').style.background=d.hex;
-  document.getElementById('r-name').textContent=colorName(d.color);
-  document.getElementById('r-sheen').textContent='Finish unknown';
-  document.getElementById('r-hex').textContent=d.hex.toUpperCase();
-  document.getElementById('r-rgb').textContent='RGB '+d.color.r+' '+d.color.g+' '+d.color.b;
-  document.getElementById('s-samples').textContent=d.samples+' / 10';
-  const quality=assessCapture(d.sampleReadings,d.matches);
-  document.getElementById('capture-quality').textContent=quality.reliable
-    ? 'Approximate candidates only. Capture checks passed; accuracy has not been validated.'
-    : 'Unreliable match — '+quality.reasons.join(' ')+' Rescan in even light. These are reference candidates only.';
-  document.getElementById('preview-btn').disabled=!quality.reliable;
-  document.getElementById('order-btn').disabled=!quality.reliable;
-  document.getElementById('s-hue').textContent=d.hsl.h+'°';
-  document.getElementById('s-light').textContent=d.hsl.l+'%';
-  const mc=document.getElementById('matches');
-  mc.innerHTML='';
+  lastResult={...d,kind:d.kind||'scan'};arSelectedIdx=0;previewSource='candidate';
+  renderResult();show('result');
+}
+function textElement(tag,text,className){const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;return el;}
+function renderResult(){
+  if(!lastResult)return;
+  const d=lastResult,isKnown=d.kind==='known';arMatches=d.matches;
+  if(arSelectedIdx>=arMatches.length)arSelectedIdx=0;
+  const selected=arMatches[arSelectedIdx];
+  document.getElementById('r-color').style.background=d.hex||'var(--bg2)';
+  document.getElementById('r-color').textContent=d.hex?'':'No digital swatch available';
+  document.getElementById('r-name').textContent=isKnown?'Your paint reference':'Captured wall color';
+  document.getElementById('r-sheen').textContent=finishLabel();
+  document.getElementById('r-hex').textContent=d.hex?d.hex.toUpperCase():'—';
+  document.getElementById('r-rgb').textContent=d.color?'RGB '+d.color.r+' '+d.color.g+' '+d.color.b:'No color estimated';
+  document.getElementById('s-samples').textContent=isKnown?'No scan':d.samples+' / 10';
+  document.getElementById('s-hue').textContent=d.hsl?d.hsl.h+'°':'—';
+  document.getElementById('s-light').textContent=d.hsl?d.hsl.l+'%':'—';
+  const quality=isKnown?{reliable:true,reasons:[]}:assessCapture(d.sampleReadings,d.matches);
+  document.getElementById('capture-quality').textContent=isKnown
+    ?'Brand and code supplied by you; no camera matching was performed. '+(selected?.digitalVerified?'The swatch uses published digital values, not a physical measurement.':selected?.identitySource?'The manufacturer confirms this name/code; its digital RGB values here are unverified.':'This reference or its digital values have not been verified with the manufacturer.')
+    :quality.reliable?'Approximate candidates only. Capture checks passed; physical accuracy has not been validated.'
+    :'Unreliable match — '+quality.reasons.join(' ')+' Try even lighting, check catalog coverage, or use your known paint code.';
+  document.getElementById('preview-btn').disabled=!quality.reliable||!hasColor(selected);
+  document.getElementById('order-btn').disabled=!quality.reliable||!selected;
+  document.getElementById('result-filter').hidden=isKnown;
+  document.getElementById('candidates-title').textContent=isKnown?'YOUR PAINT REFERENCE':'APPROXIMATE PAINT CANDIDATES';
+  const mc=document.getElementById('matches');mc.innerHTML='';
+  if(!d.matches.length)mc.appendChild(textElement('p','No candidates in this catalog/filter. This does not mean the brand has no suitable paint.','result-note'));
   d.matches.forEach((m,i)=>{
-    // Build card manually so swatch color is guaranteed
-    const card = document.createElement('div');
-    card.className = 'match-card' + (i===0&&quality.reliable?' top':'');
-    
-    const swatch = document.createElement('div');
-    swatch.style.width = '36px';
-    swatch.style.height = '36px';
-    swatch.style.borderRadius = '6px';
-    swatch.style.flexShrink = '0';
-    swatch.style.border = '1px solid rgba(255,255,255,0.15)';
-    swatch.style.backgroundColor = 'rgb('+m.r+','+m.g+','+m.b+')';
-    
-    const info = document.createElement('div');
-    info.innerHTML = '<div class="match-brand">'+m.brand+'</div><div class="match-name">'+m.name+'</div><div class="match-num">'+m.num+'</div>';
-    
-    const pctEl = document.createElement('div');
-    pctEl.className = 'match-pct';
-    pctEl.textContent = '#'+(i+1);
-    pctEl.setAttribute('aria-label','Candidate '+(i+1));
-    pctEl.style.marginLeft = 'auto';
-    
-    card.appendChild(swatch);
-    card.appendChild(info);
-    card.appendChild(pctEl);
-    mc.appendChild(card);
+    const card=textElement('div','', 'match-card'+(i===arSelectedIdx?' top':''));
+    const swatch=textElement('div','','match-swatch');swatch.style.background=hasColor(m)?toHex(m):'transparent';swatch.setAttribute('aria-hidden','true');
+    const info=textElement('div','');
+    info.appendChild(textElement('div',m.brand,'match-brand'));info.appendChild(textElement('div',m.name,'match-name'));info.appendChild(textElement('div',m.num,'match-num'));
+    if(!isKnown)info.appendChild(textElement('div','Modeled ΔE00 '+m.dist.toFixed(2)+' · not measured accuracy','match-meta'));
+    info.appendChild(textElement('div',m.digitalVerified?'Published digital values · '+m.collection+' · '+m.dataVersion:'Unverified digital reference values','match-meta'));
+    if(m.source||m.identitySource){
+      const link=textElement('a',m.source?'Manufacturer data source':'Manufacturer name/code source','match-meta');
+      link.href=m.source||m.identitySource;link.target='_blank';link.rel='noopener noreferrer';info.appendChild(link);
+    }
+    const button=textElement('button',i===arSelectedIdx?'Selected':'Select','match-pct');button.type='button';
+    button.setAttribute('aria-label','Select '+m.brand+' '+m.name+' '+m.num);button.setAttribute('aria-pressed',String(i===arSelectedIdx));
+    button.onclick=()=>selectCandidate(i);card.appendChild(swatch);card.appendChild(info);card.appendChild(button);mc.appendChild(card);
   });
   document.getElementById('order-btn').textContent='VIEW DEMO ORDER';
-  const perlinSeed = drawPerlin(d.hex);
-  // Store for AR preview
-  arMatches = d.matches;
-  arPerlinData = perlinSeed;
-  arSelectedIdx = 0;
-  show('result');
+  document.getElementById('sample-panel').hidden=!selected;
+  document.getElementById('sample-finish').value=knownPaint?.finish||'unknown';
+  document.getElementById('sample-save-status').textContent='';
+  syncSelectedReference();updateCoverage();renderSampleHistory();
+  const illustrative=hasColor(selected)?toHex(selected):d.hex;
+  document.getElementById('perlin-canvas').parentElement.hidden=!illustrative;
+  if(illustrative)arPerlinData=drawPerlin(illustrative);
+}
+function selectCandidate(index){
+  if(!Number.isInteger(index)||index<0||index>=arMatches.length)return;
+  arSelectedIdx=index;previewSource='candidate';renderResult();
+  const button=document.querySelector('#matches .top button');if(button)button.focus({preventScroll:true});
+}
+function syncSelectedReference(){
+  const panel=document.getElementById('result-references');panel.innerHTML='';
+  const selected=arMatches[arSelectedIdx];
+  function row(label,color){
+    const item=textElement('div','','reference-row');
+    if(color){const chip=textElement('span','','reference-chip');chip.style.background=color;chip.setAttribute('aria-hidden','true');item.appendChild(chip);}
+    item.appendChild(textElement('p',label));panel.appendChild(item);
+  }
+  if(lastResult?.kind==='scan')row('Camera capture: '+lastResult.hex.toUpperCase()+' · lighting-dependent RGB',lastResult.hex);
+  else row('Known paint: '+knownPaint.brand+' '+knownPaint.code+' · supplied by you',null);
+  row(selected?'Selected reference: '+selected.brand+' '+selected.num+' '+selected.name:'Selected reference: none',hasColor(selected)?toHex(selected):null);
+  row('Patch specification: not established. Validate the actual material, color and finish with a physical sample.',null);
+  document.getElementById('sample-title').textContent=selected?'Check a sample: '+selected.num:'Check a physical sample';
+}
+function changePreviewSource(value){
+  previewSource=value==='capture'&&lastResult?.kind==='scan'?'capture':'candidate';arPatchKey='';updateARSelectedName();
+}
+function loadSampleChecks(){
+  try{
+    const loaded=JSON.parse(localStorage.getItem('matchpatch.sampleChecks.v1')||'[]');
+    if(Array.isArray(loaded))sampleChecks=loaded.filter(r=>r&&typeof r.brand==='string'&&typeof r.code==='string'&&typeof r.outcome==='string').slice(-100);
+  }catch{sampleChecks=[];}
+}
+function saveSampleCheck(e){
+  e.preventDefault();const selected=arMatches[arSelectedIdx];if(!selected)return;
+  const finish=document.getElementById('sample-finish').value;
+  const material=document.getElementById('sample-material').value;
+  const lighting=document.getElementById('sample-lighting').value;
+  const outcome=document.getElementById('sample-outcome').value;
+  if(!['Painted sample','Actual patch material','Other physical sample'].includes(material)||
+     !['Indirect daylight','Warm indoor light','Cool indoor light','Mixed light'].includes(lighting)||
+     !['Matches under this lighting','Too light','Too dark','Wrong hue','Finish mismatch','Unsure'].includes(outcome)){
+    document.getElementById('sample-save-status').textContent='Choose the physical material, lighting and your observation before saving.';return;
+  }
+  const record={brand:selected.brand,code:selected.num,name:selected.name,finish,material,lighting,outcome,
+    observedAt:new Date().toISOString(),referenceSource:lastResult.kind,capturedHex:lastResult.kind==='scan'?lastResult.hex:null,
+    digitalDataVerified:Boolean(selected.digitalVerified),dataVersion:selected.dataVersion||'user-supplied'};
+  sampleChecks.push(record);sampleChecks=sampleChecks.slice(-100);
+  let saved=true;try{localStorage.setItem('matchpatch.sampleChecks.v1',JSON.stringify(sampleChecks));}catch{saved=false;}
+  document.getElementById('sample-save-status').textContent=saved?'Sample observation saved on this browser.':'Browser storage is unavailable; this observation is kept only for this session.';
+  renderSampleHistory();
+}
+function renderSampleHistory(){
+  const list=document.getElementById('sample-history');list.innerHTML='';
+  sampleChecks.slice(-5).reverse().forEach(r=>list.appendChild(textElement('li',r.brand+' '+r.code+' · '+r.material+' · '+r.finish+' · '+r.lighting+' · '+r.outcome+' · '+r.observedAt)));
 }
 
 // ─── Utilities ────────────────────────────────────────────────────────────────
@@ -711,6 +885,8 @@ let arPatchCache=null, arPatchKey='';
 async function startAR(){
   if(!arMatches.length||document.getElementById('preview-btn').disabled)return;
   show('ar');
+  document.getElementById('ar-source').value=previewSource;
+  document.getElementById('ar-source').querySelector('option[value="capture"]').disabled=!lastResult||lastResult.kind==='known';
   const token=revision;
   try{
     if(!navigator.mediaDevices?.getUserMedia)throw {name:'NotSupportedError'};
@@ -769,7 +945,9 @@ function initARCanvas(){
 }
 
 function selectARMatch(idx){
-  arSelectedIdx=idx;
+  arSelectedIdx=idx;previewSource='candidate';
+  document.getElementById('ar-source').value=previewSource;
+  syncSelectedReference();
   // Update button styles
   document.querySelectorAll('#ar-match-btns button').forEach((b,i)=>{
     b.style.border='2px solid '+(i===idx?'#C8A96E':'#333');
@@ -782,7 +960,7 @@ function selectARMatch(idx){
 
 function updateARSelectedName(){
   const m=arMatches[arSelectedIdx];
-  if(m) document.getElementById('ar-selected-name').textContent=m.brand+' — '+m.name+' '+m.num;
+  if(m) document.getElementById('ar-selected-name').textContent=previewSource==='capture'?'Preview: captured camera color — not measured paint':'Preview: '+m.brand+' — '+m.name+' '+m.num+' (screen reference)';
   if(m) document.getElementById('ar-order-btn').textContent='VIEW DEMO ORDER';
 }
 
@@ -803,7 +981,8 @@ function drawARPatch(ctx, W, H){
   const cx=patchX, cy=patchY;
   const sd=arPerlinData||42;
   const baseR=patchSize*0.5;
-  const pr=m.r, pg=m.g, pb=m.b;
+  const color=previewSource==='capture'&&lastResult?.color?lastResult.color:m;
+  const pr=color.r, pg=color.g, pb=color.b;
 
   const offW=Math.ceil(patchSize*2), offH=Math.ceil(patchSize*2);
   const key=[offW,offH,sd,pr,pg,pb].join(':');
@@ -863,7 +1042,7 @@ function stopARStream(){
   window.removeEventListener('resize',resizeARCanvas);
   isDragging=false;arPatchCache=null;arPatchKey='';
 }
-function stopAR(){show('result');}
+function stopAR(){renderResult();show('result');}
 function resizeARCanvas(){
   const cv=document.getElementById('ar-canvas');
   const x=patchX/(cv.width||1),y=patchY/(cv.height||1);
@@ -884,18 +1063,19 @@ function handleARKey(e){
 }
 function confirmOrder(){
   const m=arMatches[arSelectedIdx];if(!m)return;
-  document.getElementById('demo-selection').textContent=m.brand+' — '+m.name+' '+m.num+' · Finish unknown';
+  document.getElementById('demo-selection').textContent=m.brand+' — '+m.name+' '+m.num+' · '+finishLabel()+' · Physical patch specification not established';
   document.getElementById('demo-dialog').showModal();
 }
 function resetApp(){
   const dialog=document.getElementById('demo-dialog');if(dialog.open)dialog.close();
-  capturedSamples=[];arMatches=[];
+  capturedSamples=[];arMatches=[];lastResult=null;knownPaint=null;previewSource='candidate';
   show('intro');
 }
 window.addEventListener('pagehide',()=>{revision++;cancelPending();stopCamera();stopARStream();});
 document.addEventListener('visibilitychange',()=>{
   if(document.hidden&&(currentScreen==='camera'||currentScreen==='ar'||currentScreen==='analyzing'))resetApp();
 });
+updateCoverage();loadSampleChecks();
 </script>
 </body>
 </html>
