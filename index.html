@@ -2,20 +2,20 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>MatchPatch</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
-:root { --gold:#C8A96E; --bg:#080808; --bg2:#111; --border:#1E1E1E; --text:#F0EDE6; --muted:#8A8070; }
-html,body { height:100%; background:var(--bg); color:var(--text); font-family:Georgia,serif; overflow:hidden; }
-#app { height:100vh; width:100%; max-width:430px; margin:0 auto; display:flex; flex-direction:column; overflow:hidden; }
+:root { --gold:#C8A96E; --bg:#080808; --bg2:#111; --border:#1E1E1E; --text:#F0EDE6; --muted:#AAA08E; }
+html,body { height:100%; background:var(--bg); color:var(--text); font-family:Georgia,serif; overflow:auto; }
+#app { height:100vh; height:100dvh; min-height:540px; width:100%; max-width:430px; margin:0 auto; display:flex; flex-direction:column; overflow:hidden; }
 #header { padding:14px 20px 10px; border-bottom:1px solid var(--border); display:flex; align-items:center; justify-content:space-between; flex-shrink:0; background:var(--bg); z-index:20; }
 #logo { font-size:21px; font-weight:700; letter-spacing:-0.5px; }
 #logo span { color:var(--gold); }
-#logo-sub { font-size:8px; letter-spacing:3px; color:#3A3A3A; text-transform:uppercase; margin-top:1px; }
-#reset-btn { display:none; background:transparent; border:1px solid #2A2A2A; border-radius:6px; color:#555; font-size:10px; padding:5px 11px; cursor:pointer; font-family:Georgia,serif; letter-spacing:1px; }
+#logo-sub { font-size:8px; letter-spacing:3px; color:#AAA08E; text-transform:uppercase; margin-top:1px; }
+#reset-btn { min-height:44px; display:none; background:transparent; border:1px solid #2A2A2A; border-radius:6px; color:#AAA08E; font-size:10px; padding:5px 11px; cursor:pointer; font-family:Georgia,serif; letter-spacing:1px; }
 .screen { display:none; flex:1; flex-direction:column; overflow:hidden; }
 .screen.active { display:flex; }
 
@@ -31,7 +31,7 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:Ge
 .tip-item:last-child { margin-bottom:0; }
 .tip-num { color:var(--gold); font-size:11px; flex-shrink:0; margin-top:1px; }
 .btn-gold { width:100%; padding:17px; background:var(--gold); border:none; border-radius:12px; color:#080808; font-size:14px; font-weight:700; letter-spacing:2px; cursor:pointer; font-family:Georgia,serif; flex-shrink:0; }
-.btn-outline { width:100%; padding:13px; background:transparent; border:1px solid #2A2A2A; border-radius:10px; color:#666; font-size:11px; letter-spacing:2px; cursor:pointer; font-family:Georgia,serif; flex-shrink:0; }
+.btn-outline { width:100%; padding:13px; background:transparent; border:1px solid #2A2A2A; border-radius:10px; color:#AAA08E; font-size:11px; letter-spacing:2px; cursor:pointer; font-family:Georgia,serif; flex-shrink:0; }
 
 /* CAMERA */
 #screen-camera { position:relative; background:#000; }
@@ -40,7 +40,7 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:Ge
 #cam-status { margin:10px 12px 0; padding:10px 14px; background:rgba(8,8,8,0.88); border:1px solid rgba(200,169,110,0.25); border-radius:10px; backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); text-align:center; }
 #cam-status-icon { font-size:16px; margin-bottom:2px; }
 #cam-status-title { font-size:13px; color:var(--text); }
-#cam-status-sub { font-size:10px; color:var(--muted); margin-top:2px; line-height:1.4; }
+#cam-status-sub { font-size:12px; color:var(--muted); margin-top:2px; line-height:1.4; }
 #viewfinder { flex:1; display:flex; align-items:center; justify-content:center; position:relative; width:100%; }
 
 /* Tap-to-focus dot */
@@ -75,11 +75,29 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:Ge
 #light-text.good { color:#6A8; }
 
 /* WB lock indicator */
-#wb-badge { position:absolute; bottom:145px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.8); border-radius:20px; padding:5px 14px; font-size:10px; color:#666; letter-spacing:2px; display:none; white-space:nowrap; }
+#wb-badge { position:absolute; bottom:145px; left:50%; transform:translateX(-50%); background:rgba(0,0,0,0.8); border-radius:20px; padding:5px 14px; font-size:10px; color:#AAA08E; letter-spacing:2px; display:none; white-space:nowrap; }
 #wb-badge.locked { color:var(--gold); border:1px solid rgba(200,169,110,0.3); }
 
 /* Tap area */
-#tap-area { position:absolute; inset:0; cursor:crosshair; z-index:4; }
+#tap-area { position:absolute; inset:0; width:100%; border:0; background:transparent; cursor:crosshair; z-index:4; }
+#sample-region { position:absolute; left:40%; top:40%; width:20%; height:20%; border:2px solid var(--gold); border-radius:6px; pointer-events:none; z-index:5; }
+#sample-region span { position:absolute; top:100%; left:50%; transform:translateX(-50%); margin-top:6px; padding:4px 8px; background:#080808; color:var(--text); font:11px Georgia,serif; white-space:nowrap; }
+#camera-recovery { display:flex; gap:8px; width:100%; }
+#camera-recovery button { width:auto; flex:1; min-width:0; flex-shrink:1; }
+#ar-match-btns button { min-width:0; overflow-wrap:anywhere; letter-spacing:0.5px; }
+#camera-recovery[hidden], [hidden] { display:none !important; }
+#stabilize-btn { width:auto; padding:10px 18px; font-size:11px; min-height:44px; }
+#capture-quality, .result-note { color:var(--muted); font-size:12px; line-height:1.5; }
+#capture-quality { border:1px solid var(--border); border-radius:8px; padding:10px; }
+#s-samples { font-size:14px; }
+button:focus-visible, [tabindex]:focus-visible { outline:3px solid var(--gold); outline-offset:3px; }
+button:disabled { opacity:0.55; cursor:not-allowed; }
+#ar-placement { display:flex; gap:6px; justify-content:center; }
+#ar-placement button { min-width:44px; min-height:44px; padding:8px; border:1px solid var(--border); border-radius:6px; background:var(--bg2); color:var(--text); }
+#demo-dialog { margin:auto; padding:24px; max-width:calc(100% - 32px); width:390px; background:var(--bg2); color:var(--text); border:1px solid var(--gold); border-radius:12px; }
+#demo-dialog::backdrop { background:rgba(0,0,0,0.8); }
+#demo-dialog p { margin:12px 0; line-height:1.5; }
+@media (prefers-reduced-motion:reduce) { *, *::before, *::after { animation:none !important; transition:none !important; } }
 
 /* Bottom */
 #cam-bottom { position:absolute; bottom:0; left:0; right:0; padding:10px 16px 26px; background:linear-gradient(transparent,rgba(8,8,8,0.96) 35%); pointer-events:auto; display:flex; flex-direction:column; align-items:center; gap:6px; z-index:6; }
@@ -99,7 +117,7 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:Ge
 @keyframes spin { to { transform:rotate(360deg); } }
 .ana-title { font-size:18px; text-align:center; }
 .ana-subs { display:flex; flex-direction:column; gap:5px; margin-top:6px; }
-.ana-sub { font-size:11px; color:#333; text-align:center; transition:color 0.4s; }
+.ana-sub { font-size:11px; color:#AAA08E; text-align:center; transition:color 0.4s; }
 .ana-sub.active { color:var(--gold); }
 
 /* RESULT */
@@ -110,11 +128,11 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:Ge
 .r-name { font-size:17px; }
 .r-sheen { font-size:11px; color:var(--muted); margin-top:2px; }
 .r-hex { font-size:13px; color:var(--gold); font-family:monospace; }
-.r-rgb { font-size:9px; color:#555; margin-top:2px; font-family:monospace; }
+.r-rgb { font-size:11px; color:#AAA08E; margin-top:2px; font-family:monospace; }
 .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:8px; flex-shrink:0; }
 .stat { padding:10px 8px; background:var(--bg2); border:1px solid var(--border); border-radius:8px; text-align:center; }
 .stat-v { font-size:16px; color:var(--gold); font-weight:600; }
-.stat-l { font-size:8px; color:#555; letter-spacing:1px; text-transform:uppercase; margin-top:2px; }
+.stat-l { font-size:11px; color:#AAA08E; letter-spacing:1px; text-transform:uppercase; margin-top:2px; }
 .matches-title { font-size:10px; letter-spacing:2px; color:var(--muted); flex-shrink:0; }
 .matches { display:flex; flex-direction:column; gap:8px; flex-shrink:0; }
 .match-card { padding:12px 14px; background:var(--bg2); border:1px solid var(--border); border-radius:10px; display:flex; align-items:center; gap:12px; }
@@ -126,7 +144,7 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:Ge
 .match-pct { margin-left:auto; font-size:14px; color:var(--gold); font-weight:600; flex-shrink:0; }
 .perlin-wrap { border-radius:12px; overflow:hidden; border:1px solid var(--border); flex-shrink:0; }
 #perlin-canvas { width:100%; display:block; }
-.perlin-lbl { padding:7px; background:var(--bg2); font-size:8px; color:#444; letter-spacing:2px; text-align:center; text-transform:uppercase; }
+.perlin-lbl { padding:7px; background:var(--bg2); font-size:11px; color:#AAA08E; letter-spacing:2px; text-align:center; text-transform:uppercase; }
 </style>
 </head>
 <body>
@@ -141,14 +159,14 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:Ge
   <div class="hero">
     <div class="hero-ring">📷</div>
     <div class="hero-title">Scan Your Wall</div>
-    <div class="hero-sub">Point camera at a blank area of wall. Tap the wall to lock white balance. Then tap shutter.</div>
+    <div class="hero-sub">Frame a blank wall area in the sampling box. Stabilize the camera, then capture approximate paint candidates.</div>
   </div>
   <div class="tip-box">
     <div class="tip-title">HOW IT WORKS</div>
     <div class="tip-item"><div class="tip-num">1</div><div>Point camera at a blank area of wall — no furniture or objects in frame</div></div>
-    <div class="tip-item"><div class="tip-num">2</div><div><strong style="color:var(--gold)">Tap the wall</strong> in the viewfinder to lock focus and white balance</div></div>
+    <div class="tip-item"><div class="tip-num">2</div><div>Keep the wall inside the box, then choose <strong style="color:var(--gold)">Stabilize camera</strong></div></div>
     <div class="tip-item"><div class="tip-num">3</div><div>Wait 3 seconds for the countdown — hold very still</div></div>
-    <div class="tip-item"><div class="tip-num">4</div><div>App captures 10 samples and averages them for accuracy</div></div>
+    <div class="tip-item"><div class="tip-num">4</div><div>App averages 10 samples; lighting and your camera affect the result</div></div>
   </div>
   <button class="btn-gold" onclick="startCamera()">SCAN MY WALL</button>
 </div>
@@ -156,13 +174,14 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:Ge
 <!-- CAMERA -->
 <div id="screen-camera" class="screen">
   <video id="video" playsinline autoplay muted></video>
-  <div id="tap-area" onclick="handleTap(event)"></div>
+  <button id="tap-area" disabled aria-label="Stabilize camera using the center sampling box" aria-describedby="sample-guide" onclick="handleTap()"></button>
+  <div id="sample-region"><span id="sample-guide">SAMPLED AREA</span></div>
   <div id="focus-dot"></div>
   <div id="cam-ui">
-    <div id="cam-status">
+    <div id="cam-status" role="status" aria-live="polite" aria-atomic="true">
       <div id="cam-status-icon">👆</div>
-      <div id="cam-status-title">Tap the wall to begin</div>
-      <div id="cam-status-sub">Point camera at a blank area of wall first</div>
+      <div id="cam-status-title">Starting camera…</div>
+      <div id="cam-status-sub">Keep a blank wall inside the sampling box</div>
     </div>
     <div id="viewfinder">
       <div id="live-chip">
@@ -196,10 +215,12 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:Ge
     </div>
   </div>
   <div id="cam-bottom">
-    <button id="shutter-btn" class="disabled" onclick="captureNow()">
+    <div id="camera-recovery" hidden><button class="btn-outline" id="retry-camera-btn" onclick="startCamera()">RETRY CAMERA</button><button class="btn-outline" onclick="resetApp()">BACK</button></div>
+    <button class="btn-outline" id="stabilize-btn" disabled onclick="handleTap()">STABILIZE CAMERA</button>
+    <button id="shutter-btn" class="disabled" disabled aria-label="Capture wall color samples" aria-describedby="shutter-hint" onclick="captureNow()">
       <div id="shutter-inner">📸</div>
     </button>
-    <div id="shutter-hint">TAP WALL FIRST TO LOCK WHITE BALANCE</div>
+    <div id="shutter-hint">STABILIZE THE CAMERA BEFORE CAPTURING</div>
   </div>
 </div>
 
@@ -209,8 +230,8 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:Ge
   <div><div class="ana-title">Analyzing Color</div>
     <div class="ana-subs">
       <div class="ana-sub" id="ana-1">Averaging 10 samples...</div>
-      <div class="ana-sub" id="ana-2">White balance correction...</div>
-      <div class="ana-sub" id="ana-3">Matching paint database...</div>
+      <div class="ana-sub" id="ana-2">Checking capture stability...</div>
+      <div class="ana-sub" id="ana-3">Finding approximate paint candidates...</div>
       <div class="ana-sub" id="ana-4">Building your patch...</div>
     </div>
   </div>
@@ -226,38 +247,48 @@ html,body { height:100%; background:var(--bg); color:var(--text); font-family:Ge
     </div>
   </div>
   <div class="stats">
-    <div class="stat"><div class="stat-v" id="s-conf"></div><div class="stat-l">Confidence</div></div>
+    <div class="stat"><div class="stat-v" id="s-samples"></div><div class="stat-l">Samples</div></div>
     <div class="stat"><div class="stat-v" id="s-hue"></div><div class="stat-l">Hue</div></div>
     <div class="stat"><div class="stat-v" id="s-light"></div><div class="stat-l">Lightness</div></div>
   </div>
-  <div class="matches-title">CLOSEST PAINT MATCHES</div>
+  <div id="capture-quality" role="status" aria-live="polite" aria-atomic="true"></div>
+  <div class="matches-title">APPROXIMATE PAINT CANDIDATES</div>
+  <p class="result-note">Closest colors in this limited catalog, not verified paint matches. Compare a physical sample before choosing paint or a patch.</p>
   <div class="matches" id="matches"></div>
   <div class="perlin-wrap">
     <canvas id="perlin-canvas" width="380" height="160"></canvas>
-    <div class="perlin-lbl">Perlin Noise Edge — Unique To This Order</div>
+    <div class="perlin-lbl">Demo Patch Edge Preview</div>
   </div>
   <button class="btn-gold" id="preview-btn" style="flex-shrink:0" onclick="startAR()">👁 PREVIEW PATCH ON MY WALL</button>
-  <button class="btn-gold" id="order-btn" style="flex-shrink:0;margin-top:-4px;background:#1A1A1A;color:var(--gold);border:1px solid var(--gold)">ORDER THIS PATCH</button>
+  <button class="btn-gold" id="order-btn" onclick="confirmOrder()" style="flex-shrink:0;margin-top:-4px;background:#1A1A1A;color:var(--gold);border:1px solid var(--gold)">VIEW DEMO ORDER</button>
   <button class="btn-outline" onclick="resetApp()" style="flex-shrink:0;margin-bottom:8px">SCAN AGAIN</button>
 </div>
 
 <!-- AR PREVIEW SCREEN -->
 <div id="screen-ar" class="screen" style="position:relative;background:#000;">
   <video id="ar-video" playsinline autoplay muted style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;"></video>
-  <canvas id="ar-canvas" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:4;"></canvas>
+  <canvas id="ar-canvas" tabindex="0" role="group" aria-label="Patch placement preview" aria-describedby="ar-placement-help" onkeydown="handleARKey(event)" style="position:absolute;inset:0;width:100%;height:100%;touch-action:none;z-index:4;"></canvas>
   <div style="position:absolute;top:0;left:0;right:0;z-index:10;pointer-events:none;">
     <div style="margin:10px 12px 0;padding:10px 14px;background:rgba(8,8,8,0.88);border:1px solid rgba(200,169,110,0.25);border-radius:10px;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);text-align:center;">
-      <div style="font-size:10px;color:var(--muted);margin-bottom:8px;letter-spacing:1px;">DRAG PATCH OVER THE HOLE — TAP COLOR TO SWITCH</div>
+      <div style="font-size:10px;color:var(--muted);margin-bottom:8px;letter-spacing:1px;">DRAG PATCH OR USE ARROW CONTROLS — SELECT A COLOR</div>
       <div style="display:flex;gap:6px;justify-content:center;pointer-events:auto;" id="ar-match-btns"></div>
     </div>
   </div>
   <div style="position:absolute;bottom:0;left:0;right:0;padding:12px 14px 28px;background:linear-gradient(transparent,rgba(8,8,8,0.96) 40%);z-index:15;display:flex;flex-direction:column;gap:8px;">
-    <div style="text-align:center;font-size:11px;color:var(--gold);letter-spacing:1px;margin-bottom:2px;" id="ar-selected-name"></div>
-    <button class="btn-gold" id="ar-order-btn" onclick="confirmOrder()">ORDER THIS PATCH</button>
+    <div style="text-align:center;font-size:11px;color:var(--gold);letter-spacing:1px;margin-bottom:2px;" id="ar-selected-name" role="status" aria-live="polite"></div>
+    <div id="ar-placement-help" class="result-note" style="text-align:center">Use arrow keys or buttons to move; Home centers the patch. Visual preview only.</div>
+    <div id="ar-placement"><button aria-label="Move patch left" onclick="movePatch(-12,0)">←</button><button aria-label="Move patch up" onclick="movePatch(0,-12)">↑</button><button aria-label="Center patch" onclick="centerPatch()">Center</button><button aria-label="Move patch down" onclick="movePatch(0,12)">↓</button><button aria-label="Move patch right" onclick="movePatch(12,0)">→</button></div>
+    <button class="btn-gold" id="ar-order-btn" onclick="confirmOrder()">VIEW DEMO ORDER</button>
     <button class="btn-outline" onclick="stopAR()">← BACK TO RESULTS</button>
   </div>
 </div>
 </div>
+<dialog id="demo-dialog" aria-labelledby="demo-title" aria-describedby="demo-description">
+  <h2 id="demo-title">Demo only — no order placed</h2>
+  <p id="demo-selection"></p>
+  <p id="demo-description">This prototype does not accept orders, take payment or arrange manufacturing or shipping. Paint candidates and the preview are approximate.</p>
+  <button class="btn-gold" onclick="document.getElementById('demo-dialog').close()">CLOSE DEMO</button>
+</dialog>
 <canvas id="hc" style="display:none"></canvas>
 
 <script>
@@ -349,224 +380,234 @@ const DB=[
   {brand:'Sherwin-Williams',name:'Tradewind',num:'SW 6218',r:148,g:188,b:198},
 ];
 
-// ─── State ────────────────────────────────────────────────────────────────────
-let stream=null,raf=null,cameraReady=false;
-let wbLocked=false,counting=false,countInterval=null;
-let capturedSamples=[],brightness=0;
+// ─── State and lifecycle ─────────────────────────────────────────────────────
+let stream=null,raf=null,cameraReady=false,captureReady=false;
+let counting=false,countInterval=null,stabilizing=false;
+let capturedSamples=[],brightness=0,revision=0,currentScreen='intro';
+const pendingTimers=new Set();
 const hc=document.getElementById('hc');
-
-// ─── Screens ──────────────────────────────────────────────────────────────────
-function show(id){
-  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
-  document.getElementById('screen-'+id).classList.add('active');
-  document.getElementById('reset-btn').style.display=id==='intro'?'none':'block';
+function schedule(fn,delay){
+  const token=revision;
+  const id=setTimeout(()=>{pendingTimers.delete(id);if(token===revision)fn();},delay);
+  pendingTimers.add(id);return id;
 }
-
-// ─── Camera ───────────────────────────────────────────────────────────────────
-async function startCamera(){
-  show('camera');
-  try{
-    stream=await navigator.mediaDevices.getUserMedia({
-      video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}
-    });
-    const v=document.getElementById('video');
-    v.srcObject=stream; await v.play();
-    cameraReady=true;
-    startLiveLoop();
-  }catch(e){
-    setStatus('🚫','Camera access required','Tap AA in Safari address bar → Website Settings → Camera → Allow');
+function cancelPending(){
+  pendingTimers.forEach(clearTimeout);pendingTimers.clear();
+  if(countInterval!==null){clearInterval(countInterval);countInterval=null;}
+  counting=false;stabilizing=false;captureReady=false;
+}
+function show(id){
+  revision++;cancelPending();
+  if(id!=='camera')stopCamera();
+  if(id!=='ar')stopARStream();
+  currentScreen=id;
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const screen=document.getElementById('screen-'+id);
+  screen.classList.add('active');screen.setAttribute('tabindex','-1');
+  screen.setAttribute('role','region');
+  screen.setAttribute('aria-label',({intro:'Scan your wall',camera:'Wall camera',analyzing:'Analyzing color',result:'Paint candidates',ar:'Patch preview'})[id]);
+  document.getElementById('reset-btn').style.display=id==='intro'?'none':'block';
+  const target=id==='intro'?screen.querySelector('button'):screen;
+  target.focus({preventScroll:true});
+}
+function setCaptureControls(ready){
+  document.getElementById('stabilize-btn').disabled=!cameraReady||counting||stabilizing;
+  document.getElementById('tap-area').disabled=!cameraReady||counting||stabilizing;
+  const shutter=document.getElementById('shutter-btn');
+  shutter.disabled=!ready||!cameraReady||counting||stabilizing;
+  shutter.className=counting?'counting':shutter.disabled?'disabled':'';
+}
+function cameraErrorMessage(e){
+  const ua=navigator.userAgent||'';
+  const help=/Safari/.test(ua)&&!/Chrome|CriOS|Edg|FxiOS/.test(ua)
+    ? 'In Safari, open the page menu → Website Settings → Camera → Allow, then retry.'
+    : 'Open this site’s camera permissions from your browser’s site controls, allow camera access, then retry.';
+  switch(e?.name){
+    case 'NotAllowedError':case 'PermissionDeniedError':return ['Camera permission was not granted',help];
+    case 'NotFoundError':case 'DevicesNotFoundError':return ['No camera found','Connect a camera or open this page on a camera-equipped phone, then retry.'];
+    case 'NotReadableError':case 'TrackStartError':return ['Camera is unavailable','Close other apps or tabs using the camera, then retry.'];
+    case 'OverconstrainedError':return ['Camera settings are unsupported','Try another camera or browser, then retry.'];
+    case 'NotSupportedError':case 'SecurityError':return ['Camera access is unavailable','Open this app over HTTPS in a browser that supports camera access.'];
+    default:return ['Camera could not start','Check your camera and browser permissions, then retry or go back.'];
   }
 }
-
+async function startCamera(){
+  stopCamera();show('camera');
+  const token=revision;
+  document.getElementById('camera-recovery').hidden=true;
+  document.getElementById('wb-badge').style.display='none';
+  document.getElementById('countdown-wrap').className='';
+  for(let i=0;i<10;i++){const dot=document.getElementById('s'+i);dot.className='s-sample';dot.style.background='';}
+  document.getElementById('live-chip').style.display='none';
+  document.getElementById('light-text').textContent='LIGHT';
+  document.getElementById('light-text').className='';
+  document.getElementById('light-dot').className='';
+  document.getElementById('shutter-hint').textContent='STABILIZE THE CAMERA BEFORE CAPTURING';
+  setCaptureControls(false);setStatus('','Starting camera…','Keep a blank wall inside the sampling box');
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw {name:'NotSupportedError'};
+    const acquired=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    if(token!==revision){acquired.getTracks().forEach(t=>t.stop());return;}
+    stream=acquired;
+    const v=document.getElementById('video');v.srcObject=acquired;
+    await v.play();
+    if(token!==revision)return;
+    if(v.readyState<2||!v.videoWidth)throw {name:'NotReadableError'};
+    cameraReady=true;setCaptureControls(false);
+    setStatus('','Frame the sampled area','Choose Stabilize camera, then capture');
+    startLiveLoop();document.getElementById('stabilize-btn').focus();
+  }catch(e){
+    if(token!==revision)return;
+    stopCamera();setCaptureControls(false);
+    setStatus('',...cameraErrorMessage(e));
+    document.getElementById('camera-recovery').hidden=false;
+    document.getElementById('retry-camera-btn').focus();
+  }
+}
 function stopCamera(){
-  if(raf){cancelAnimationFrame(raf);raf=null;}
+  if(raf!==null){cancelAnimationFrame(raf);raf=null;}
   if(stream){stream.getTracks().forEach(t=>t.stop());stream=null;}
-  cameraReady=false;
+  document.getElementById('video').srcObject=null;
+  cameraReady=false;captureReady=false;
 }
-
-function setStatus(i,t,s){
-  document.getElementById('cam-status-icon').textContent=i;
-  document.getElementById('cam-status-title').textContent=t;
-  document.getElementById('cam-status-sub').textContent=s;
+function setStatus(icon,title,detail){
+  document.getElementById('cam-status-icon').textContent=icon;
+  document.getElementById('cam-status-title').textContent=title;
+  document.getElementById('cam-status-sub').textContent=detail;
 }
-
-// ─── Tap to focus + WB lock ───────────────────────────────────────────────────
-function handleTap(e){
-  if(!cameraReady||counting)return;
-  const rect=e.currentTarget.getBoundingClientRect();
-  const x=e.clientX-rect.left;
-  const y=e.clientY-rect.top;
-
-  // Show focus dot
-  const fd=document.getElementById('focus-dot');
-  fd.style.left=x+'px';
-  fd.style.top=y+'px';
-  fd.className='show';
-  setTimeout(()=>fd.className='',1000);
-
-  // Lock WB — wait 1.5s for camera to stabilize on the tapped area
-  setStatus('⏳','Locking white balance...','Hold still — stabilizing in 1.5 seconds');
-  document.getElementById('wb-badge').style.display='block';
-  document.getElementById('wb-badge').className='';
-  document.getElementById('wb-badge').textContent='LOCKING...';
-
-  setTimeout(async ()=>{
-    // Attempt to lock exposure, WB and focus via Chrome camera API
-    if(stream){
-      const track=stream.getVideoTracks()[0];
-      if(track){
-        try{
-          const caps=track.getCapabilities();
-          const constraints={advanced:[{}]};
-          // Lock white balance if supported
-          if(caps.whiteBalanceMode&&caps.whiteBalanceMode.includes('manual')){
-            constraints.advanced[0].whiteBalanceMode='manual';
-          }
-          // Lock exposure if supported
-          if(caps.exposureMode&&caps.exposureMode.includes('manual')){
-            constraints.advanced[0].exposureMode='manual';
-          } else if(caps.exposureMode&&caps.exposureMode.includes('continuous')){
-            // At minimum hold at continuous rather than auto
-            constraints.advanced[0].exposureMode='continuous';
-          }
-          // Lock focus
-          if(caps.focusMode&&caps.focusMode.includes('manual')){
-            constraints.advanced[0].focusMode='manual';
-          }
-          await track.applyConstraints(constraints);
-          console.log('Camera locks applied');
-        }catch(e){
-          console.log('Camera lock not supported — using variance detection');
-        }
-      }
-    }
-    wbLocked=true;
-    document.getElementById('wb-badge').className='locked';
-    document.getElementById('wb-badge').textContent='✓ EXPOSURE + WB LOCKED';
-    setStatus('✅','Camera locked — tap shutter','Exposure and white balance are locked');
-    document.getElementById('shutter-btn').classList.remove('disabled');
-    document.getElementById('shutter-hint').textContent='TAP SHUTTER TO CAPTURE 10 SAMPLES';
+// Lock each setting independently and verify readback. Do not switch to manual
+// without preserving the current measured value. Unsupported APIs stay automatic.
+async function verifyCameraLocks(track,isCurrent=()=>true){
+  const locks={whiteBalance:false,exposure:false};
+  if(!track?.getCapabilities||!track.getSettings||!track.applyConstraints)return locks;
+  let caps,settings;
+  try{caps=track.getCapabilities();settings=track.getSettings();}catch{return locks;}
+  for(const [key,mode,value] of [['whiteBalance','whiteBalanceMode','colorTemperature'],['exposure','exposureMode','exposureTime']]){
+    if(!isCurrent())return {whiteBalance:false,exposure:false};
+    if(!caps[mode]?.includes('manual')||!caps[value]||!Number.isFinite(settings[value]))continue;
+    try{
+      await track.applyConstraints({advanced:[{[mode]:'manual',[value]:settings[value]}]});
+      if(!isCurrent())return {whiteBalance:false,exposure:false};
+      const actual=track.getSettings();
+      locks[key]=actual[mode]==='manual'&&actual[value]===settings[value];
+    }catch{locks[key]=false;}
+  }
+  return locks;
+}
+function handleTap(){
+  if(!cameraReady||counting||stabilizing)return;
+  stabilizing=true;captureReady=false;setCaptureControls(false);
+  const token=revision;
+  setStatus('','Stabilizing camera…','Keep the sampled area still for 1.5 seconds');
+  schedule(async()=>{
+    const locks=await verifyCameraLocks(stream?.getVideoTracks()[0],()=>token===revision);
+    if(token!==revision||!cameraReady)return;
+    const detail=locks.whiteBalance&&locks.exposure?'Exposure and white balance locks verified.'
+      :locks.whiteBalance?'White balance lock verified; exposure lock unavailable.'
+      :locks.exposure?'Exposure lock verified; white balance lock unavailable.'
+      :'Exposure and white balance locks could not be verified; camera settings may change.';
+    const badge=document.getElementById('wb-badge');
+    badge.style.display='block';badge.className=locks.whiteBalance&&locks.exposure?'locked':'';
+    badge.textContent=locks.whiteBalance&&locks.exposure?'LOCKS VERIFIED':'LOCKS NOT FULLY VERIFIED';
+    stabilizing=false;captureReady=true;setCaptureControls(true);
+    setStatus('','Ready to capture',detail);
+    document.getElementById('shutter-hint').textContent='CAPTURE 10 SAMPLES — KEEP THE BOX ON THE WALL';
+    document.getElementById('shutter-btn').focus();
   },1500);
 }
-
-// ─── Capture — takes 10 samples over 3 seconds ────────────────────────────────
 function captureNow(){
-  if(!wbLocked||counting)return;
-  counting=true;
-  capturedSamples=[];
-  document.getElementById('shutter-btn').className='counting';
+  if(!cameraReady||!captureReady||counting||stabilizing)return;
+  counting=true;capturedSamples=[];setCaptureControls(false);
+  document.getElementById('wb-badge').style.display='none';
   document.getElementById('countdown-wrap').className='show';
-
-  // Reset sample dots
-  for(let i=0;i<10;i++){
-    const d=document.getElementById('s'+i);
-    d.className='s-sample';
-    d.style.background='';
-  }
-
-  let timeLeft=3;
-  document.getElementById('countdown-num').textContent=timeLeft;
-  document.getElementById('countdown-circle').style.strokeDashoffset='220';
-  setStatus('📸','Hold perfectly still','Capturing 10 samples...');
-
-  const startTime=Date.now();
-  const duration=3000;
-
+  for(let i=0;i<10;i++){const dot=document.getElementById('s'+i);dot.className='s-sample';dot.style.background='';}
+  setStatus('','Hold the sampled area still','Capturing up to 10 samples over 3 seconds');
+  const token=revision,startTime=Date.now();let nextSample=0;
   countInterval=setInterval(()=>{
+    if(token!==revision||!cameraReady){clearInterval(countInterval);countInterval=null;return;}
     const elapsed=Date.now()-startTime;
-    const progress=Math.min(1,elapsed/duration);
-    // Fill countdown ring
-    document.getElementById('countdown-circle').style.strokeDashoffset=(220-(220*progress))+'';
-    timeLeft=Math.max(0,Math.ceil(3-elapsed/1000));
-    document.getElementById('countdown-num').textContent=timeLeft||'';
-
-    // Sample every 300ms = 10 samples
-    const sampleIdx=Math.floor(elapsed/300);
-    if(sampleIdx<10&&sampleIdx>=capturedSamples.length){
-      const c=getFrameColor();
-      if(c){
-        capturedSamples.push(c);
-        const dot=document.getElementById('s'+capturedSamples.length-1);
-        if(dot){dot.style.background=toHex(c);dot.className='s-sample filled';}
-      }
+    const progress=Math.min(1,elapsed/3000);
+    document.getElementById('countdown-circle').style.strokeDashoffset=String(220-220*progress);
+    document.getElementById('countdown-num').textContent=String(Math.max(0,Math.ceil((3000-elapsed)/1000)));
+    if(elapsed>=nextSample&&nextSample<3000){
+      nextSample+=300;
+      const color=getFrameColor();
+      if(color){const dot=document.getElementById('s'+capturedSamples.length);capturedSamples.push(color);if(dot){dot.style.background=toHex(color);dot.className='s-sample filled';}}
     }
-
-    if(elapsed>=duration){
-      clearInterval(countInterval);
-      document.getElementById('countdown-wrap').className='';
-      finishCapture();
-    }
+    if(elapsed>=3000){clearInterval(countInterval);countInterval=null;document.getElementById('countdown-wrap').className='';finishCapture();}
   },50);
 }
-
+// Provisional rejection rules, not calibrated camera/paint accuracy thresholds.
+const CAPTURE_CRITERIA={minSamples:8,maxChannelStdDev:12,minLuma:5,maxLuma:250,maxCatalogDistance:80};
+function assessCapture(samples,matches){
+  const reasons=[];
+  if(samples.length<CAPTURE_CRITERIA.minSamples)reasons.push('Too few samples were captured.');
+  if(!samples.length)return {reliable:false,reasons};
+  const mean=averageColor(samples);
+  const luma=mean.r*.299+mean.g*.587+mean.b*.114;
+  if(luma<=CAPTURE_CRITERIA.minLuma||luma>=CAPTURE_CRITERIA.maxLuma)reasons.push('The capture may be too dark or overexposed.');
+  const spread=Math.max(...['r','g','b'].map(k=>Math.sqrt(samples.reduce((sum,c)=>sum+(c[k]-mean[k])**2,0)/samples.length)));
+  if(spread>CAPTURE_CRITERIA.maxChannelStdDev)reasons.push('Readings changed during capture.');
+  if(!matches.length||matches[0].dist>CAPTURE_CRITERIA.maxCatalogDistance)reasons.push('No close candidate exists in this catalog.');
+  return {reliable:reasons.length===0,reasons};
+}
+function averageColor(samples){
+  return Object.fromEntries(['r','g','b'].map(k=>[k,Math.round(samples.reduce((sum,c)=>sum+c[k],0)/samples.length)]));
+}
 function finishCapture(){
-  counting=false;
-  stopCamera();
-  show('analyzing');
-
-  setTimeout(()=>document.getElementById('ana-1').classList.add('active'),200);
-  setTimeout(()=>document.getElementById('ana-2').classList.add('active'),700);
-  setTimeout(()=>document.getElementById('ana-3').classList.add('active'),1200);
-  setTimeout(()=>{
+  const readings=capturedSamples.slice();show('analyzing');
+  document.querySelectorAll('.ana-sub').forEach(el=>el.classList.remove('active'));
+  schedule(()=>document.getElementById('ana-1').classList.add('active'),200);
+  schedule(()=>document.getElementById('ana-2').classList.add('active'),700);
+  schedule(()=>document.getElementById('ana-3').classList.add('active'),1200);
+  schedule(()=>{
     document.getElementById('ana-4').classList.add('active');
-
-    // Average all samples — removes outliers
-    if(capturedSamples.length===0){resetApp();return;}
-
-    let r=0,g=0,b=0;
-    capturedSamples.forEach(s=>{r+=s.r;g+=s.g;b+=s.b;});
-    r=Math.round(r/capturedSamples.length);
-    g=Math.round(g/capturedSamples.length);
-    b=Math.round(b/capturedSamples.length);
-
-    // NO CORRECTION — raw camera values
-    // All previous corrections introduced hue shifts
-    // The camera reads hue accurately — only brightness is off
-    // Hue accuracy is more important than brightness for paint matching
-    // The paint database match will find the correct color family regardless
-
-    const color={r,g,b};
-    const hex=toHex(color);
-    const hsl=toHsl(color);
-    const matches=findMatches(color);
-    const conf=Math.max(50,Math.round(100-((matches[0].dist/180)*50)));
-    showResult({color,hex,hsl,matches,conf,samples:capturedSamples.length});
+    if(!readings.length){
+      show('camera');setStatus('','No samples captured','Retry the camera and keep a blank wall in the sampling box.');
+      document.getElementById('camera-recovery').hidden=false;setCaptureControls(false);
+      document.getElementById('retry-camera-btn').focus();return;
+    }
+    const color=averageColor(readings),hex=toHex(color),hsl=toHsl(color),matches=findMatches(color);
+    showResult({color,hex,hsl,matches,samples:readings.length,sampleReadings:readings});
   },1800);
 }
-
-// ─── Color from frame ─────────────────────────────────────────────────────────
+// The box is the middle 20% of the displayed camera area, not the sensor frame.
+// Account for object-fit:cover cropping before reading pixels from the source.
+function sampleRect(fw,fh,vw,vh){
+  const scale=Math.max(vw/fw,vh/fh);
+  const visibleWidth=vw/scale,visibleHeight=vh/scale;
+  return {x:(fw-visibleWidth)/2+visibleWidth*.4,y:(fh-visibleHeight)/2+visibleHeight*.4,width:visibleWidth*.2,height:visibleHeight*.2};
+}
 function getFrameColor(){
   const v=document.getElementById('video');
-  if(!v||v.readyState<2)return null;
-  const ctx=hc.getContext('2d');
-  hc.width=v.videoWidth||640; hc.height=v.videoHeight||480;
-  ctx.drawImage(v,0,0,hc.width,hc.height);
-  // Sample center 20% — tight precision zone
-  const x0=Math.floor(hc.width*0.4),y0=Math.floor(hc.height*0.4);
-  const w=Math.floor(hc.width*0.2),h=Math.floor(hc.height*0.2);
-  const d=ctx.getImageData(x0,y0,w,h).data;
-  let r=0,g=0,b=0,n=0;
-  for(let i=0;i<d.length;i+=8){r+=d[i];g+=d[i+1];b+=d[i+2];n++;}
-  if(!n)return null;
-  r=Math.round(r/n);g=Math.round(g/n);b=Math.round(b/n);
-  brightness=Math.round(r*0.299+g*0.587+b*0.114);
-  return{r,g,b};
+  if(!cameraReady||!v||v.readyState<2||!v.videoWidth||!v.videoHeight)return null;
+  const box=v.getBoundingClientRect();if(!box.width||!box.height)return null;
+  const region=sampleRect(v.videoWidth,v.videoHeight,box.width,box.height);
+  try{
+    hc.width=64;hc.height=64;
+    const ctx=hc.getContext('2d',{willReadFrequently:true});
+    ctx.drawImage(v,region.x,region.y,region.width,region.height,0,0,64,64);
+    const data=ctx.getImageData(0,0,64,64).data;
+    let r=0,g=0,b=0,n=0;
+    for(let i=0;i<data.length;i+=8){r+=data[i];g+=data[i+1];b+=data[i+2];n++;}
+    const color={r:Math.round(r/n),g:Math.round(g/n),b:Math.round(b/n)};
+    brightness=Math.round(color.r*.299+color.g*.587+color.b*.114);return color;
+  }catch{return null;}
 }
-
-// ─── Live loop ────────────────────────────────────────────────────────────────
 function startLiveLoop(){
-  function loop(){
-    const c=getFrameColor();
-    if(c){
-      const hex=toHex(c);
-      document.getElementById('live-chip').style.display='flex';
-      document.getElementById('lc-swatch').style.background=hex;
-      document.getElementById('lc-hex').textContent=hex.toUpperCase();
-      const good=brightness>50&&brightness<240;
-      const ld=document.getElementById('light-dot'),lt=document.getElementById('light-text');
-      ld.className=good?'good':'bad';
-      lt.className=good?'good':'';
-      lt.textContent=good?'LIGHT OK':brightness<=50?'TOO DARK':'TOO BRIGHT';
+  let last=0;const token=revision;
+  function loop(time){
+    if(token!==revision||!cameraReady)return;
+    if(time-last>=120){
+      last=time;const color=getFrameColor();
+      if(color){
+        const hex=toHex(color);document.getElementById('live-chip').style.display='flex';
+        document.getElementById('lc-swatch').style.background=hex;document.getElementById('lc-hex').textContent=hex.toUpperCase();
+        const good=brightness>CAPTURE_CRITERIA.minLuma&&brightness<CAPTURE_CRITERIA.maxLuma;
+        document.getElementById('light-dot').className=good?'good':'bad';
+        const label=document.getElementById('light-text');label.className=good?'good':'';
+        label.textContent=good?'CHECK EVEN LIGHT':brightness<=CAPTURE_CRITERIA.minLuma?'TOO DARK':'TOO BRIGHT';
+      }
     }
     raf=requestAnimationFrame(loop);
   }
@@ -575,15 +616,12 @@ function startLiveLoop(){
 
 // ─── Paint matching ───────────────────────────────────────────────────────────
 function colorDist(a,b){
-  // Proper perceptual color distance
-  // Human eye weights: red 30%, green 59%, blue 11%
-  // BUT we also need to match overall brightness
-  // This gives correct results across all colors
+  // Redmean RGB distance ranks catalog candidates; it is not physical accuracy.
   const dr = a.r - b.r;
   const dg = a.g - b.g;
   const db = a.b - b.b;
   const rmean = (a.r + b.r) / 2;
-  // Redmean formula — perceptually accurate
+  // Uncalibrated RGB ranking; see CAPTURE_CRITERIA below.
   return Math.sqrt(
     (2 + rmean/256) * dr*dr +
     4 * dg*dg +
@@ -599,21 +637,24 @@ function findMatches(c){
 function showResult(d){
   document.getElementById('r-color').style.background=d.hex;
   document.getElementById('r-name').textContent=colorName(d.color);
-  document.getElementById('r-sheen').textContent=sheenName(d.color);
+  document.getElementById('r-sheen').textContent='Finish unknown';
   document.getElementById('r-hex').textContent=d.hex.toUpperCase();
   document.getElementById('r-rgb').textContent='RGB '+d.color.r+' '+d.color.g+' '+d.color.b;
-  document.getElementById('s-conf').textContent=d.conf+'%';
+  document.getElementById('s-samples').textContent=d.samples+' / 10';
+  const quality=assessCapture(d.sampleReadings,d.matches);
+  document.getElementById('capture-quality').textContent=quality.reliable
+    ? 'Approximate candidates only. Capture checks passed; accuracy has not been validated.'
+    : 'Unreliable match — '+quality.reasons.join(' ')+' Rescan in even light. These are reference candidates only.';
+  document.getElementById('preview-btn').disabled=!quality.reliable;
+  document.getElementById('order-btn').disabled=!quality.reliable;
   document.getElementById('s-hue').textContent=d.hsl.h+'°';
   document.getElementById('s-light').textContent=d.hsl.l+'%';
   const mc=document.getElementById('matches');
   mc.innerHTML='';
   d.matches.forEach((m,i)=>{
-    const pct=Math.max(60,Math.min(99,Math.round(100-(m.dist*0.8))));
-    const el=document.createElement('div');
-    el.className='match-card'+(i===0?' top':'');
     // Build card manually so swatch color is guaranteed
     const card = document.createElement('div');
-    card.className = 'match-card' + (i===0?' top':'');
+    card.className = 'match-card' + (i===0&&quality.reliable?' top':'');
     
     const swatch = document.createElement('div');
     swatch.style.width = '36px';
@@ -628,16 +669,16 @@ function showResult(d){
     
     const pctEl = document.createElement('div');
     pctEl.className = 'match-pct';
-    pctEl.textContent = pct + '%';
+    pctEl.textContent = '#'+(i+1);
+    pctEl.setAttribute('aria-label','Candidate '+(i+1));
     pctEl.style.marginLeft = 'auto';
     
     card.appendChild(swatch);
     card.appendChild(info);
     card.appendChild(pctEl);
     mc.appendChild(card);
-    mc.appendChild(el);
   });
-  document.getElementById('order-btn').textContent='ORDER — '+d.matches[0].name.toUpperCase();
+  document.getElementById('order-btn').textContent='VIEW DEMO ORDER';
   const perlinSeed = drawPerlin(d.hex);
   // Store for AR preview
   arMatches = d.matches;
@@ -650,7 +691,7 @@ function showResult(d){
 function toHex({r,g,b}){return'#'+[r,g,b].map(v=>v.toString(16).padStart(2,'0')).join('');}
 function toHsl({r,g,b}){r/=255;g/=255;b/=255;const mx=Math.max(r,g,b),mn=Math.min(r,g,b);let h,s,l=(mx+mn)/2;if(mx===mn){h=s=0;}else{const d=mx-mn;s=l>0.5?d/(2-mx-mn):d/(mx+mn);switch(mx){case r:h=((g-b)/d+(g<b?6:0))/6;break;case g:h=((b-r)/d+2)/6;break;case b:h=((r-g)/d+4)/6;break;}}return{h:Math.round(h*360),s:Math.round(s*100),l:Math.round(l*100)};}
 function colorName({r,g,b}){const{h,s,l}=toHsl({r,g,b});if(l>90)return s<5?'Pure White':'Off White';if(l>80)return s<8?'Light Gray':h<30?'Warm White':h<60?'Ivory':'Pearl';if(l>68)return s<10?'Silver':h<30?'Cream':h<60?'Warm Beige':'Sage';if(l>55)return s<12?'Light Gray':h<30?'Greige':h<60?'Sand':'Soft Green';if(l>42)return s<15?'Medium Gray':h<30?'Tan':'Slate';return s<15?'Charcoal':'Dark Tone';}
-function sheenName({r,g,b}){const{l}=toHsl({r,g,b});if(l>80)return'Flat / Matte';if(l>65)return'Eggshell';if(l>50)return'Satin';return'Semi-Gloss';}
+
 
 // ─── Perlin ───────────────────────────────────────────────────────────────────
 function noise(x,y,sd){const n=Math.sin(x*127.1+y*311.7+sd*74.3)*43758.5453;return n-Math.floor(n);}
@@ -665,28 +706,35 @@ let arMatches=[], arSelectedIdx=0;
 let arPerlinData=null; // stores unique perlin edge per scan
 let patchX=0, patchY=0, patchSize=160;
 let isDragging=false, dragOffX=0, dragOffY=0;
+let arPatchCache=null, arPatchKey='';
 
-function startAR(){
+async function startAR(){
+  if(!arMatches.length||document.getElementById('preview-btn').disabled)return;
   show('ar');
-  // Start rear camera for AR
-  navigator.mediaDevices.getUserMedia({
-    video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}
-  }).then(s=>{
-    arStream=s;
+  const token=revision;
+  try{
+    if(!navigator.mediaDevices?.getUserMedia)throw {name:'NotSupportedError'};
+    const acquired=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'},width:{ideal:1920},height:{ideal:1080}}});
+    if(token!==revision){acquired.getTracks().forEach(t=>t.stop());return;}
+    arStream=acquired;
     const v=document.getElementById('ar-video');
-    v.srcObject=s; v.play();
-    v.onloadedmetadata=()=>{ initARCanvas(); startARLoop(); };
-  }).catch(e=>{
-    alert('Camera needed for preview. Allow camera and try again.');
+    v.srcObject=acquired;
+    await v.play();
+    if(token!==revision)return;
+    initARCanvas();startARLoop();
+    document.getElementById('ar-canvas').focus();
+  }catch(e){
+    if(token!==revision)return;
     stopAR();
-  });
+    document.getElementById('capture-quality').textContent='Preview unavailable. '+cameraErrorMessage(e).join(' ');
+  }
 }
 
 function initARCanvas(){
   const cv=document.getElementById('ar-canvas');
-  const v=document.getElementById('ar-video');
-  cv.width=v.videoWidth||window.innerWidth;
-  cv.height=v.videoHeight||window.innerHeight;
+  cv.width=Math.max(1,cv.clientWidth);
+  cv.height=Math.max(1,cv.clientHeight);
+  window.addEventListener('resize',resizeARCanvas);
   // Start patch in center
   patchX=cv.width/2;
   patchY=cv.height/2;
@@ -697,13 +745,15 @@ function initARCanvas(){
   btns.innerHTML='';
   arMatches.forEach((m,i)=>{
     const btn=document.createElement('button');
-    btn.style.cssText='padding:6px 12px;border-radius:20px;border:2px solid '+(i===0?'#C8A96E':'#333')+';background:'+(i===0?'rgba(200,169,110,0.15)':'rgba(0,0,0,0.5)')+';color:'+(i===0?'#C8A96E':'#888')+';font-size:10px;font-family:Georgia,serif;cursor:pointer;letter-spacing:1px;display:flex;align-items:center;gap:6px;';
+    btn.style.cssText='min-height:44px;flex:1;justify-content:center;flex-wrap:wrap;padding:6px 8px;border-radius:20px;border:2px solid '+(i===0?'#C8A96E':'#333')+';background:'+(i===0?'rgba(200,169,110,0.15)':'rgba(0,0,0,0.5)')+';color:'+(i===0?'#C8A96E':'#AAA08E')+';font-size:10px;font-family:Georgia,serif;cursor:pointer;letter-spacing:1px;display:flex;align-items:center;gap:6px;';
     const dot = document.createElement('div');
     dot.style.width='14px';dot.style.height='14px';dot.style.borderRadius='3px';
     dot.style.backgroundColor='rgb('+m.r+','+m.g+','+m.b+')';
     dot.style.border='1px solid rgba(255,255,255,0.2)';dot.style.flexShrink='0';
     btn.appendChild(dot);
-    btn.appendChild(document.createTextNode(m.name.split(' ').slice(-1)[0]));
+    btn.appendChild(document.createTextNode(m.name));
+    btn.setAttribute('aria-label',m.brand+' '+m.name+' '+m.num);
+    btn.setAttribute('aria-pressed',String(i===arSelectedIdx));
     btn.onclick=()=>selectARMatch(i);
     btns.appendChild(btn);
   });
@@ -724,15 +774,16 @@ function selectARMatch(idx){
   document.querySelectorAll('#ar-match-btns button').forEach((b,i)=>{
     b.style.border='2px solid '+(i===idx?'#C8A96E':'#333');
     b.style.background=i===idx?'rgba(200,169,110,0.15)':'rgba(0,0,0,0.5)';
-    b.style.color=i===idx?'#C8A96E':'#888';
+    b.style.color=i===idx?'#C8A96E':'#AAA08E';
   });
+  document.querySelectorAll('#ar-match-btns button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===idx)));
   updateARSelectedName();
 }
 
 function updateARSelectedName(){
   const m=arMatches[arSelectedIdx];
   if(m) document.getElementById('ar-selected-name').textContent=m.brand+' — '+m.name+' '+m.num;
-  if(m) document.getElementById('ar-order-btn').textContent='ORDER — '+m.name.toUpperCase();
+  if(m) document.getElementById('ar-order-btn').textContent='VIEW DEMO ORDER';
 }
 
 function startARLoop(){
@@ -755,7 +806,9 @@ function drawARPatch(ctx, W, H){
   const pr=m.r, pg=m.g, pb=m.b;
 
   const offW=Math.ceil(patchSize*2), offH=Math.ceil(patchSize*2);
-  const off=new OffscreenCanvas(offW,offH);
+  const key=[offW,offH,sd,pr,pg,pb].join(':');
+  if(arPatchCache&&key===arPatchKey){ctx.drawImage(arPatchCache,cx-offW/2,cy-offH/2,offW,offH);return;}
+  const off=document.createElement('canvas');off.width=offW;off.height=offH;
   const octx=off.getContext('2d');
   const im=octx.createImageData(offW,offH);
   const px=im.data;
@@ -782,6 +835,7 @@ function drawARPatch(ctx, W, H){
     }
   }
   octx.putImageData(im,0,0);
+  arPatchCache=off;arPatchKey=key;
   ctx.drawImage(off, cx-offW/2, cy-offH/2, offW, offH);
 }
 
@@ -796,29 +850,52 @@ function getCanvasPos(e, canvas){
 }
 
 function onARTouchStart(e){e.preventDefault();const p=getCanvasPos(e,e.target);isDragging=true;dragOffX=p.x-patchX;dragOffY=p.y-patchY;}
-function onARTouchMove(e){e.preventDefault();if(!isDragging)return;const p=getCanvasPos(e,e.target);patchX=p.x-dragOffX;patchY=p.y-dragOffY;}
+function onARTouchMove(e){e.preventDefault();if(!isDragging)return;const p=getCanvasPos(e,e.target);patchX=p.x-dragOffX;patchY=p.y-dragOffY;clampPatch();}
 function onARTouchEnd(e){e.preventDefault();isDragging=false;}
 function onARMouseDown(e){const p=getCanvasPos(e,e.target);isDragging=true;dragOffX=p.x-patchX;dragOffY=p.y-patchY;}
-function onARMouseMove(e){if(!isDragging)return;const p=getCanvasPos(e,e.target);patchX=p.x-dragOffX;patchY=p.y-dragOffY;}
+function onARMouseMove(e){if(!isDragging)return;const p=getCanvasPos(e,e.target);patchX=p.x-dragOffX;patchY=p.y-dragOffY;clampPatch();}
 function onARMouseUp(){isDragging=false;}
 
-function stopAR(){
-  if(arRaf){cancelAnimationFrame(arRaf);arRaf=null;}
+function stopARStream(){
+  if(arRaf!==null){cancelAnimationFrame(arRaf);arRaf=null;}
   if(arStream){arStream.getTracks().forEach(t=>t.stop());arStream=null;}
-  show('result');
+  document.getElementById('ar-video').srcObject=null;
+  window.removeEventListener('resize',resizeARCanvas);
+  isDragging=false;arPatchCache=null;arPatchKey='';
 }
-
+function stopAR(){show('result');}
+function resizeARCanvas(){
+  const cv=document.getElementById('ar-canvas');
+  const x=patchX/(cv.width||1),y=patchY/(cv.height||1);
+  cv.width=Math.max(1,cv.clientWidth);cv.height=Math.max(1,cv.clientHeight);
+  patchX=x*cv.width;patchY=y*cv.height;clampPatch();
+}
+function clampPatch(){
+  const cv=document.getElementById('ar-canvas');
+  patchX=Math.max(0,Math.min(cv.width,patchX));
+  patchY=Math.max(0,Math.min(cv.height,patchY));
+}
+function movePatch(x,y){patchX+=x;patchY+=y;clampPatch();}
+function centerPatch(){const cv=document.getElementById('ar-canvas');patchX=cv.width/2;patchY=cv.height/2;}
+function handleARKey(e){
+  const moves={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]};
+  if(moves[e.key]){e.preventDefault();movePatch(...moves[e.key]);}
+  else if(e.key==='Home'){e.preventDefault();centerPatch();}
+}
 function confirmOrder(){
-  const m=arMatches[arSelectedIdx];
-  alert('Order confirmed!\n\n'+m.brand+'\n'+m.name+' — '+m.num+'\n\nThank you! Your custom MatchPatch will be manufactured and shipped within 3-5 business days.');
+  const m=arMatches[arSelectedIdx];if(!m)return;
+  document.getElementById('demo-selection').textContent=m.brand+' — '+m.name+' '+m.num+' · Finish unknown';
+  document.getElementById('demo-dialog').showModal();
 }
-
 function resetApp(){
-  if(countInterval){clearInterval(countInterval);countInterval=null;}
-  stopCamera();
-  wbLocked=false;counting=false;capturedSamples=[];
+  const dialog=document.getElementById('demo-dialog');if(dialog.open)dialog.close();
+  capturedSamples=[];arMatches=[];
   show('intro');
 }
+window.addEventListener('pagehide',()=>{revision++;cancelPending();stopCamera();stopARStream();});
+document.addEventListener('visibilitychange',()=>{
+  if(document.hidden&&(currentScreen==='camera'||currentScreen==='ar'||currentScreen==='analyzing'))resetApp();
+});
 </script>
 </body>
 </html>
