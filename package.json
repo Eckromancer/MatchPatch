@@ -1,0 +1,8 @@
+{
+  "name": "matchpatch",
+  "private": true,
+  "scripts": {
+    "dev": "node tools/preview.mjs",
+    "test": "node --test tests/repairs.test.cjs"
+  }
+}
